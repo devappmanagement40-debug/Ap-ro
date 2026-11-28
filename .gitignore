@@ -1,0 +1,18 @@
+node_modules
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+*.zip
+.cache
+.local
+
+# The production bundle is built here and deployed to Plesk through Git.
+# Keep both the Express entry point and the compiled frontend versioned.
+!dist/
+!dist/**
+
+# Homepage videos are uploaded at runtime and must not enter Git history.
+/uploads/home-videos/
+/uploads/home-video-staging/
+/generated-artifacts/

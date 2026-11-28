@@ -1,0 +1,95 @@
+.ielp-message-popup {
+  width: min(360px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 21px;
+  color: #252b34;
+  background: #fff;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, .28);
+}
+
+.ielp-message-popup::backdrop {
+  background: rgba(4, 7, 14, .74);
+  backdrop-filter: blur(1.5px);
+}
+
+.ielp-message-popup__message {
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  padding: 27px 24px 23px;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+
+.ielp-message-popup__message h2 {
+  margin: 0;
+  color: #252b34;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ielp-message-popup__message p {
+  margin: 7px 0 0;
+  color: #343a42;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ielp-message-popup__message .ielp-message-popup__first-description {
+  margin-top: 0;
+}
+
+.ielp-message-popup__actions {
+  display: grid;
+  padding: 0 26px 19px;
+}
+
+.ielp-message-popup__actions button {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  color: #1d2812;
+  background: linear-gradient(100deg, #b4d744 0%, #9cc62f 100%);
+  box-shadow: 0 4px 11px rgba(149, 190, 45, .24);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.ielp-message-popup__actions button:hover {
+  background: linear-gradient(100deg, #a8ce3a 0%, #8db72a 100%);
+}
+
+.ielp-message-popup__actions button:active {
+  transform: translateY(1px);
+}
+
+.ielp-message-popup__actions button:focus-visible {
+  outline: 3px solid rgba(168, 206, 58, .48);
+  outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+  .ielp-message-popup {
+    width: calc(100vw - 36px);
+    max-width: calc(100vw - 36px);
+    border-radius: 19px;
+  }
+
+  .ielp-message-popup__message {
+    padding: 23px 20px 19px;
+  }
+
+  .ielp-message-popup__actions {
+    padding: 0 18px 16px;
+  }
+}

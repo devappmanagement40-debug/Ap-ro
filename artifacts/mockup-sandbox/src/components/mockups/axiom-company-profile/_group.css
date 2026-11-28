@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap");
+
+:root {
+  --background: 220 14% 97%;
+  --foreground: 227 22% 13%;
+  --border: 220 12% 86%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 10%;
+  --primary: 227 22% 13%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 10%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 45%;
+  --font-sans: "Roboto", sans-serif;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: 0 0% 8%;
+  --foreground: 0 0% 95%;
+  --border: 0 0% 20%;
+  --card: 0 0% 12%;
+  --card-foreground: 0 0% 95%;
+  --primary: 0 0% 94%;
+  --primary-foreground: 227 22% 13%;
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 95%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 55%;
+}
+
+.company-profile-preview {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 20px 17px;
+  color: #f3f6f7;
+  background: #0d1020;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+.company-profile-card {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 17px 13px;
+  border-radius: 13px;
+  color: #08283d;
+  background: #a8cf3f;
+}
+
+.company-profile-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.company-profile-card h2 {
+  min-width: 0;
+  margin: 0;
+  color: #08283d;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.company-profile-card__cta {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  border: 1px solid rgba(8, 40, 61, 0.42);
+  border-radius: 999px;
+  color: #08283d;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.company-profile-card p {
+  max-width: none;
+  margin: 12px 0 0;
+  color: rgba(8, 40, 61, 0.84);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.company-profile-card--reference {
+  padding: 12px 10px 14px;
+}
+
+.company-profile-card--reference h2 {
+  font-size: 17px;
+}
+
+.company-profile-card--reference .company-profile-card__cta {
+  width: 32px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.company-profile-card--reference .company-profile-card__cta:hover {
+  color: #fff;
+  background: #08283d;
+}
+
+.company-profile-card--reference p {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.company-profile-card__cta:focus-visible {
+  outline: 2px solid #13a8d4;
+  outline-offset: 3px;
+}

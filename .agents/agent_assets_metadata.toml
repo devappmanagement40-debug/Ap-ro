@@ -1,0 +1,198 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "sXWFitCxIJBYNfBeJ0IEd"
+uri = "file://attached_assets/generated_images/diamant-poster-asscher.png"
+type = "image"
+title = "Affiche DIAMANT — diamant Asscher"
+description = "Composition publicitaire 3D créée à partir de la photo CC0 du diamant Asscher."
+logical_id = "98f90448-4449-456c-9bdb-b3cd0ed45758"
+content_hash = "sha256:f084e7ba2dfe1b27c22f48f609c251fda99ccac8cc86d657fd5e7fa4e3aede8e"
+size = 1233512
+mtime_ms = 1790872802770
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/98f90448-4449-456c-9bdb-b3cd0ed45758/5a86492f-163b-4156-9ee0-647eba1e3754"
+storage_version_token = "1790873016327379"
+content_type = "image/png"
+
+[[outputs]]
+id = "qoSkSkRGMYgS2ruIZhKi4"
+uri = "file://attached_assets/generated_images/diamant-poster-rough.png"
+type = "image"
+title = "Affiche DIAMANT — diamants bruts"
+description = "Composition publicitaire 3D créée à partir de la photo de diamants bruts dans le domaine public."
+logical_id = "fc138aa0-4dbf-448d-905a-0a7385734e27"
+content_hash = "sha256:4d0ce4cb256f4a2b730100d05ac4133b822cf9d5d9215a9b6701d94b106912d3"
+size = 1522636
+mtime_ms = 1790872804362
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/fc138aa0-4dbf-448d-905a-0a7385734e27/470baa77-4457-4845-8cca-c17c1312eeea"
+storage_version_token = "1790873016867874"
+content_type = "image/png"
+
+[[outputs]]
+id = "LRUGAfVxPLGyBY7DSmuV4"
+uri = "file://attached_assets/generated_images/diamant-poster-smithsonian.png"
+type = "image"
+title = "Affiche DIAMANT — collection de diamants"
+description = "Composition publicitaire 3D créée à partir de la photo Smithsonian dans le domaine public."
+logical_id = "1c6d0a46-2b55-42dc-b3ff-e920f5c33335"
+content_hash = "sha256:4c7c95dc13c513d9c2e7595925c627a4d9a648d7089f41f117f564beb2f471fc"
+size = 1288039
+mtime_ms = 1790872803290
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/1c6d0a46-2b55-42dc-b3ff-e920f5c33335/5cf35ea7-203a-46d7-92e3-99106ba58201"
+storage_version_token = "1790873017397313"
+content_type = "image/png"
+
+[[outputs]]
+id = "SlBETWeB2tlVHxraRXpDV"
+uri = "file://attached_assets/generated_images/diamant-poster-3d-01-asscher.png"
+type = "image"
+title = "Affiche DIAMANT 3D — diamant Asscher"
+description = "Affiche carrée haute résolution avec deux personnages stylisés en 3D présentant un diamant Asscher."
+logical_id = "f0c52cfe-32e0-46a1-b023-bec7ed3a10a5"
+content_hash = "sha256:4dbbc82086e49d28c95d2d4f1df3affb9ac33de99f19312729353435fd71505f"
+size = 1333289
+mtime_ms = 1790873108038
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/f0c52cfe-32e0-46a1-b023-bec7ed3a10a5/05996413-4d9d-4d6c-b0f0-cb985608612f"
+storage_version_token = "1790873247273272"
+content_type = "image/png"
+
+[[outputs]]
+id = "Lg5kmvxu_5lrqx-210Fvn"
+uri = "file://attached_assets/generated_images/diamant-poster-3d-02-rough.png"
+type = "image"
+title = "Affiche DIAMANT 3D — diamants bruts"
+description = "Affiche carrée haute résolution avec deux personnages stylisés en 3D et un plateau de diamants."
+logical_id = "17ba1d16-c4f1-487d-9e1a-3d832016685f"
+content_hash = "sha256:ccd28846de8b30762ef0f2b314aa4adda117e097351922e4302f788ecb11c99d"
+size = 1555991
+mtime_ms = 1790873107930
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/17ba1d16-c4f1-487d-9e1a-3d832016685f/8d0e3dfe-6806-4126-a94b-48ea0bac8632"
+storage_version_token = "1790873247834837"
+content_type = "image/png"
+
+[[outputs]]
+id = "vnuEJ6kowV7n_MoRV-tEL"
+uri = "file://attached_assets/generated_images/diamant-poster-3d-03-collection.png"
+type = "image"
+title = "Affiche DIAMANT 3D — collection"
+description = "Affiche carrée haute résolution avec deux personnages stylisés en 3D présentant plusieurs pierres précieuses."
+logical_id = "943b1250-6dfb-4fe2-a89d-84f6d95e1464"
+content_hash = "sha256:670b17507ef91e4731034890ee4146ed67639146bfee84d3141c98f630a6fcf1"
+size = 1412404
+mtime_ms = 1790873110446
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/943b1250-6dfb-4fe2-a89d-84f6d95e1464/85a6b530-996f-48b5-bb9c-9562d2b66e82"
+storage_version_token = "1790873248405272"
+content_type = "image/png"
+
+[[outputs]]
+id = "lpwCXHyGI_H_S1d5WDxWV"
+uri = "file://attached_assets/generated_images/diamant-poster-3d-04-asscher-presenter.png"
+type = "image"
+title = "Affiche DIAMANT 3D — présentation Asscher"
+description = "Affiche carrée haute résolution avec deux personnages stylisés en 3D présentant un grand diamant Asscher."
+logical_id = "2e4b3314-58d8-4d78-8055-cd0c1fcb250d"
+content_hash = "sha256:83c0d8eb017b76ec9a895094c2ab8ec5fb9dae56074d1ac43748dbeff1622e25"
+size = 1283923
+mtime_ms = 1790873108510
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/2e4b3314-58d8-4d78-8055-cd0c1fcb250d/17ec21f4-6ab4-41a2-bffb-25271620d68a"
+storage_version_token = "1790873249391997"
+content_type = "image/png"
+
+[[outputs]]
+id = "5i5QI-rhiAqDmOZYr-Vkv"
+uri = "file://attached_assets/generated_images/diamant-poster-3d-05-gem-showcase.png"
+type = "image"
+title = "Affiche DIAMANT 3D — vitrine de gemmes"
+description = "Affiche carrée haute résolution avec deux personnages stylisés en 3D devant une sélection de diamants."
+logical_id = "ea09d570-22f1-4f37-8519-dac78c6af00e"
+content_hash = "sha256:f46d2680bd4a73343c2d6dcb1363b9705d8dafeef49e84c4c96c70dac3a389c1"
+size = 1474426
+mtime_ms = 1790873107682
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/ea09d570-22f1-4f37-8519-dac78c6af00e/d1ca55cf-4de0-45e1-9598-671fe47b9834"
+storage_version_token = "1790873249933920"
+content_type = "image/png"
+
+[[outputs]]
+id = "SNIR4kJGE57EkRp5ynmL4"
+uri = "file://attached_assets/generated_images/diamant-support-avatar-3d.png"
+type = "image"
+title = "Avatar 3D du service client"
+description = "Illustration transparente en 3D intégrée dans la pastille de service client du bandeau."
+logical_id = "a945b565-fafe-45eb-8885-fa9f162abd24"
+content_hash = "sha256:2f386700209019c0100e61cae41289d88e53d6c16696c4a24e447f408bb8f90d"
+size = 28302
+mtime_ms = 1790930700333
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/a945b565-fafe-45eb-8885-fa9f162abd24/7265dbfe-33c0-4b7b-81ad-27786139341e"
+storage_version_token = "1790930779021013"
+content_type = "image/png"
+
+[[outputs]]
+id = "bhi-qoQD0UNPbv7qfbj3y"
+uri = "file://client/public/diamant-logo-dark.png"
+type = "image"
+title = "Logo DIAMANT — connexion et inscription"
+description = "PNG du logo complet réellement utilisé sur les écrans de connexion et d’inscription."
+logical_id = "da176db1-7834-4e19-8b7a-4b4ad01e4b86"
+content_hash = "sha256:1ac477f7bdf09029f6ab92afde5219dbb7bc688b092d24ba7eda3a03a2ea57c6"
+size = 125448
+mtime_ms = 1790770789327
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/da176db1-7834-4e19-8b7a-4b4ad01e4b86/ef2bf5ee-4955-47e2-a73b-ccaf1132e8ce"
+storage_version_token = "1791386223418878"
+content_type = "image/png"
+
+[[outputs]]
+id = "w1mO7XUDfhlYAzTyvmPUL"
+uri = "file://client/public/favicon.svg"
+type = "image"
+title = "Favicon DIAMANT"
+description = "Fichier SVG exact utilisé comme favicon du site."
+logical_id = "22479c82-088a-4c57-a9b7-cb49d48f482d"
+content_hash = "sha256:34f3b261bee6c2d32e4589a916f10172bd1691efe0c8c01d4acde7b0496a79d1"
+size = 579
+mtime_ms = 1790770961832
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/22479c82-088a-4c57-a9b7-cb49d48f482d/993901e5-77c8-4439-a40f-2c8eff948f10"
+storage_version_token = "1791386224008149"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "KS4gcRlzi8binPUYrZjob"
+uri = "file://client/public/diamant-mark.svg"
+type = "image"
+title = "Symbole DIAMANT"
+description = "Version vectorielle du symbole seul utilisé dans la marque du site."
+logical_id = "8fa4c7e1-d931-4045-b1e5-bb15f28aa648"
+content_hash = "sha256:8414129e10ee84bb572024518867b475cf25d5b0961627bbe138521facbf6946"
+size = 521
+mtime_ms = 1790770958464
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/8fa4c7e1-d931-4045-b1e5-bb15f28aa648/77f807fa-b70f-4f94-8f9f-1b54930154ba"
+storage_version_token = "1791386224572607"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "kJrDB9rrk0KkVEFQsIPb9"
+uri = "file://attached_assets/generated_images/axiom-asian-customer-service-avatar.jpg"
+type = "image"
+title = "Portrait du service client"
+description = "Portrait optimisé de la conseillère asiatique utilisé sur les pages de connexion et d’inscription."
+logical_id = "ccced829-fb67-4e74-b30f-d10aeb1d82de"
+content_hash = "sha256:155ea1c6b5dfef6766bf82d9eb6d46527001160b7cf23f82c41f0053a3dafd4f"
+size = 40381
+mtime_ms = 1795083994170
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:c5646d21-8ec6-45d8-841d-4104677d9266/ccced829-fb67-4e74-b30f-d10aeb1d82de/0ff8d21d-d66d-4bbc-a94f-9b26d9e7abde"
+storage_version_token = "1795084075128254"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "9fiUqL6RiCX_WFIfa9CMY"
+uri = "file://generated-artifacts/axiom-presentation/axiom-group-presentation-1080p-90s.mp4"
+type = "video"
+title = "Vidéo de présentation Axiom — 90 s"
+description = "MP4 paysage 16:9, 1080p, 90 secondes (~54 Mo). Logo officiel, acteurs IA photoréalistes et visuels illustratifs des produits, avec titres anglais. Version sans voix off."
+logical_id = "5cf94612-6ce4-4ee2-8ce8-bdffbac2f2b2"
+content_hash = "sha256:5fc24dba5eef0819f214e5da1ed53f862583a565c0ef1511eb7f035a730aa939"
+size = 53890468
+mtime_ms = 1795410156852
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:c5646d21-8ec6-45d8-841d-4104677d9266/5cf94612-6ce4-4ee2-8ce8-bdffbac2f2b2/724fb67c-d661-4766-a03f-0f7a3c4f0148"
+storage_version_token = "1795410231138869"
+content_type = "video/mp4"

@@ -1,0 +1,10 @@
+---
+name: DIAMANT product earnings schedule
+description: Explore earns daily after full 24-hour periods; Parcours and Offres remain cycle-end, with no manual collection.
+---
+
+For new user purchases of any USDT product type, gains credit automatically after each complete 24-hour period from purchase. Existing purchases keep their purchase-time schedule: legacy Explore remains daily and legacy Parcours/Offres/VIP remain cycle-end. Admin-assigned products retain their legacy category schedule. All gains credit `totalEarnings`, never the deposit balance. Previously credited gains must not be paid twice, and there is no manual collection in the interface or API. The Solde page shows balance and earnings aggregates, never product cards or a pending collection amount. Product cards and cycle progress remain in the product-history screens. « Mes commandes » is the canonical purchased-products page and also serves as « Mes produits »; both entry points should open the same screen. On the homepage, « Revenu total » includes product gains only after they have been credited, not while the cycle is still running. In « Commande », show a purchased product as « Actif » only while it is active and has days remaining; expired products belong in « Terminés », and both categories remain in purchase history.
+
+**Why:** The user clarified that new purchases of every product type should pay gains every 24 hours, then chose to apply the change only to future purchases. Purchase-time terms and already credited earnings must remain untouched.
+
+**How to apply:** Snapshot the daily 24-hour payout mode on each new user purchase, and use it when accruing and displaying the next credit time. A missing snapshot marker means an older purchase: preserve its existing category schedule. Admin assignments keep the old category policy. Credit each completed interval atomically, never pay cumulative totals twice, keep « Revenu total » limited to credited gains, and keep the Solde page to aggregates.

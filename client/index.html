@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Axiom" />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Axiom" />
+    <meta property="og:site_name" content="Axiom" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Axiom" />
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="/axiom-group-favicon-32.png?v=axiom-group-2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/axiom-group-favicon-16.png?v=axiom-group-2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/axiom-group-favicon-192.png?v=axiom-group-2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=axiom-group-2" />
+    <link rel="apple-touch-icon" href="/axiom-group-favicon-192.png?v=axiom-group-2" />
+    <link rel="manifest" href="/manifest.json?v=axiom-group-2" />
+    <script>
+      (function() {
+        var isStandalone =
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+        if (isStandalone) {
+          document.documentElement.classList.add('pwa-standalone');
+        }
+      })();
+
+      window._installPrompt = null;
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        window._installPrompt = e;
+      });
+      window.addEventListener('appinstalled', function() {
+        window._appInstalled = true;
+      });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,700;1,900&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <style>
+      html, body {
+        margin: 0;
+        background: #191C27;
+        overscroll-behavior-y: none;
+        overscroll-behavior-x: none;
+      }
+    </style>
+    <title>Axiom</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+- [Axiom brand identity](diamant-branding.md) — use the latest Axiom Group blue/green identity, starting with auth pages; preserve data and stable API/payment identifiers.
+- [TGOOD purchase balance priority](tgood-purchase-balance-priority.md) — product purchases consume deposit balance first, then earnings balance; withdrawals use earnings only.
+- [Global USDT currency migration](rdc-only-market.md) — one USDT catalog; keep legacy XOF archived but hidden in the site, with manual credits only.
+- [NOWPayments payout integrity](nowpayments-payout-integrity.md) — ambiguous provider responses require reconciliation, never automatic refund; payout states must be monotonic.
+- [DIAMANT withdrawal policy](tgood-withdrawal-policy.md) — withdrawals are manual USDT BEP20 by default; the minimum is 0.50 USDT and the fee is 3%.
+- [Global USDT deposit policy](diamant-usdt-deposit-conversion.md) — keep USDT as ledger currency; credit supported crypto deposits from the provider-verified actual value.
+- [DIAMANT withdrawal security PIN](diamant-withdrawal-security-pin.md) — use a personal hashed PIN; admins can require a targeted reset but cannot view or set the replacement.
+- [DIAMANT password strength](diamant-password-strength.md) — login passwords and new withdrawal PINs need eight characters; show red, yellow, and green strength levels.
+- [TGOOD admin password seeding](tgood-admin-password-seeding.md) — seed defaults may create the first admin but must never overwrite an existing admin password at startup.
+- [DIAMANT admin panel PIN](diamant-admin-panel-pin.md) — hash panel PINs, keep them out of user responses, and preserve admin-managed PIN changes across restarts.
+- [Static interface translations](tgood-i18n-static-text.md) — English mode must cover legacy JSX labels as well as typed catalog entries.
+- [TGOOD customer service hours](tgood-service-hours.md) — support availability and link activation follow the configured start/end hour window.
+- [TGOOD task rewards](tgood-task-rewards.md) — task rewards support decimal USDT amounts; startup adds missing levels without overwriting admin-configured values.
+- [DIAMANT task rewards](diamant-task-rewards.md) — new referral rewards use admin-configured USDT; preserve historical claim currency and claim-time values.
+- [DIAMANT team-leader salary](diamant-team-leader-salary.md) — salary thresholds sum all historical paid USDT purchases across referral levels 1–3; keep them separate from task rewards.
+- [Retired wheel and check-in](game-features-retired.md) — these features and their live state are removed; do not reintroduce them or alter financial records.
+- [TGOOD random gift codes](tgood-random-gift-codes.md) — gift codes can draw a cent-precise USDT reward independently for each claim within admin-defined minimum and maximum.
+- [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first layout; remove the public Service page and its home shortcut; keep floating support directed to chat.
+- [DIAMANT interface scope](diamant-ui-scope.md) — preserve unrelated layouts; product cards use the user's compact mobile reference and keep Axiom-specific data accurate.
+- [DIAMANT withdrawal proofs](diamant-withdrawal-proofs.md) — publish only after approval, mask phone numbers, and credit any sharing bonus to earnings exactly once.
+- [TGOOD earnings ledger](tgood-earnings-ledger.md) — all rewards and gains credit totalEarnings; balance remains the deposit balance.
+- [TGOOD signup bonus removal](tgood-signup-bonus.md) — new accounts receive no signup bonus; keep old balances and transaction history unchanged.
+- [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — all new user purchases credit daily; existing purchases and admin assignments keep their legacy schedule.
+- [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
+- [DIAMANT product sections](diamant-product-sections.md) — hide legacy category and VIP controls; preserve stored values and existing purchase rules.
+- [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.
+- [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.
+- [Plesk runtime configuration](plesk-runtime-config.md) — set the public URL through Plesk, never a hard-coded fallback; Search Console is needed to identify the Safe Browsing issue.
+- [DIAMANT public metadata](diamant-public-metadata.md) — omit all public page and install-manifest descriptions.
+- [Generated-image transparency](generated-image-transparency.md) — check PNG alpha; a checkerboard may be baked into RGB and remain visible in the UI.
+- [GitHub push policy](github-push-policy.md) — the user makes project pushes; keep verified changes in the workspace unless asked otherwise.
+- [DIAMANT feedback popups](diamant-feedback-popups.md) — use the shared popup style for feedback across all active pages.
+- [DIAMANT home announcement popup](diamant-home-announcement-popup.md) — preserve the illustrated layout, but use Axiom navy/cyan/lime colors and admin-managed copy.
+- [DIAMANT referral commissions](diamant-referral-commissions.md) — admin-editable rates apply on every paid product purchase by a referred user.
+- [DIAMANT production reliability](diamant-production-reliability.md) — treat features as part of a large production app; prioritize resilient flows and data integrity.
+- [DIAMANT account application entry](diamant-account-application-entry.md) — replace the duplicate About item with an Application entry for installing the user-facing app.
+- [DIAMANT Telegram support](diamant-telegram-support.md) — use the configured Telegram link, retire in-app chat interfaces, and preserve existing conversations and attachments.
+- [Supabase account migration](supabase-account-migration.md) — Supabase is the current account database for Replit and Plesk; Replit PostgreSQL remains legacy; settings and sessions stay separate.
+- [DIAMANT transaction receipts](diamant-transaction-receipts.md) — keep receipts readable; use compact signed rows across deposit/withdrawal history lists, with earnings separate.
+- [DIAMANT withdrawal error messages](diamant-error-messaging.md) — explain the safe, specific cause in withdrawal notices; never show generic titles or raw technical details.
+- [DIAMANT Mobile Money verification](diamant-mobile-money-verification.md) — shared six-minute screen follows the checkout's navy, white, orange, and blue style; retry checks the same deposit.
+- [DIAMANT Togo Mobile Money](diamant-togo-mobile-money.md) — collect +228, show admin-managed instructions, require a transaction ID after payment, and preserve CI.
+- [PDF processing in the JS workspace](pdf-processing-js-workspace.md) — handle temporary Python/PDF tooling without leaving generated scaffolding or changing Replit settings.
+- [DIAMANT URL-only scope](diamant-url-only-scope.md) — URL changes must preserve page design, business rules, content, and stored data.
+- [Mobile startup reliability](mobile-startup.md) — keep sign-in independent of private-page downloads and external font availability.
+- [Replit preview verification](replit-preview-verification.md) — test the exact dev link and prevent Vite watcher OOM from dependency symlinks; a local screenshot alone is not enough.
+- [Axiom language support](axiom-language-support.md) — expose only French, English, Arabic, and Chinese until additional languages are fully translated.
+- [Axiom community demo](axiom-community-privacy.md) — homepage member cards are labeled fictional examples; do not show real account identities or balances.
