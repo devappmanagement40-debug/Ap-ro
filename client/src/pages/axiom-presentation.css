@@ -130,7 +130,12 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 2px;
+  max-height: 280px;
+  border: 1px solid rgba(19, 168, 212, 0.36);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 72%, rgba(168, 207, 63, 0.12), transparent 62%),
+    #101b31;
   object-fit: contain;
 }
 

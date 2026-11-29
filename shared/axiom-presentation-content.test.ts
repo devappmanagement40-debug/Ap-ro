@@ -10,6 +10,22 @@ test("accepts the existing localized Axiom presentation defaults", () => {
   assert.equal(axiomPresentationContentSchema.safeParse(DEFAULT_AXIOM_PRESENTATION_CONTENT).success, true);
 });
 
+test("provides translated explanations and three local illustrations in every language", () => {
+  for (const language of ["fr", "en", "ar", "zh"] as const) {
+    const blocks = DEFAULT_AXIOM_PRESENTATION_CONTENT[language].blocks;
+    const images = blocks.filter((block) => block.type === "image");
+    const copy = blocks
+      .filter((block) => block.type === "lead" || block.type === "paragraph" || block.type === "benefit")
+      .map((block) => block.text)
+      .join(" ");
+
+    assert.equal(images.length, 3, `${language} should include all three illustrations`);
+    assert.ok(images.every((block) => block.type === "image" && block.url.startsWith("/uploads/image-")));
+    assert.ok(blocks.some((block) => block.type === "heading"));
+    assert.ok(copy.length > 150, `${language} should include the full company and platform explanation`);
+  }
+});
+
 test("accepts a locally uploaded image and rejects external image URLs", () => {
   const content = structuredClone(DEFAULT_AXIOM_PRESENTATION_CONTENT);
   content.fr.blocks.push({
