@@ -21,7 +21,7 @@ type PurchasedProduct = {
   };
 };
 
-const COPY: Record<Lang, {
+export const PRODUCT_EARNINGS_COLLECTION_COPY: Record<Lang, {
   title: string;
   description: string;
   available: string;
@@ -36,7 +36,7 @@ const COPY: Record<Lang, {
 }> = {
   fr: {
     title: "Collecte des gains produits",
-    description: "Les gains des nouveaux achats deviennent collectables après chaque période complète de 24 h. Les montants non collectés s’additionnent.",
+    description: "Les gains des nouveaux achats deviennent collectables après chaque période complète de 24 h. Après une collecte, attendez 24 h avant la suivante; les montants non collectés s’additionnent.",
     available: "Disponible à collecter",
     daily: "Gain quotidien",
     nextCollection: "Prochaine collecte dans",
@@ -49,7 +49,7 @@ const COPY: Record<Lang, {
   },
   en: {
     title: "Collect product earnings",
-    description: "Earnings from new purchases become collectible after each full 24-hour period. Uncollected amounts accumulate.",
+    description: "Earnings from new purchases become collectible after each full 24-hour period. After collecting, wait 24 hours before the next collection; uncollected amounts accumulate.",
     available: "Available to collect",
     daily: "Daily earnings",
     nextCollection: "Next collection in",
@@ -62,7 +62,7 @@ const COPY: Record<Lang, {
   },
   ar: {
     title: "تحصيل أرباح المنتجات",
-    description: "تصبح أرباح المشتريات الجديدة قابلة للتحصيل بعد كل فترة كاملة مدتها 24 ساعة. وتتراكم المبالغ غير المحصلة.",
+    description: "تصبح أرباح المشتريات الجديدة قابلة للتحصيل بعد كل فترة كاملة مدتها 24 ساعة. بعد التحصيل، انتظر 24 ساعة قبل التحصيل التالي؛ وتتراكم المبالغ غير المحصلة.",
     available: "متاح للتحصيل",
     daily: "الأرباح اليومية",
     nextCollection: "التحصيل التالي خلال",
@@ -75,7 +75,7 @@ const COPY: Record<Lang, {
   },
   zh: {
     title: "领取产品收益",
-    description: "新购买的产品每满 24 小时即可领取收益。未领取的金额会累积。",
+    description: "新购买的产品每满 24 小时即可领取收益。每次领取后需等待 24 小时才能再次领取，未领取的金额会累积。",
     available: "可领取",
     daily: "每日收益",
     nextCollection: "距离下次领取",
@@ -88,7 +88,7 @@ const COPY: Record<Lang, {
   },
 };
 
-function formatCountdown(milliseconds: number, locale: string): string {
+export function formatProductCollectionCountdown(milliseconds: number, locale: string): string {
   const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -103,7 +103,7 @@ export function ProductEarningsCollectionSection() {
   const { lang } = useI18n();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const copy = COPY[lang];
+  const copy = PRODUCT_EARNINGS_COLLECTION_COPY[lang];
   const [now, setNow] = useState(() => Date.now());
   const productsQuery = useQuery<PurchasedProduct[]>({
     queryKey: ["/api/user/products"],
@@ -184,8 +184,7 @@ export function ProductEarningsCollectionSection() {
             const nextCollectionTime = item.nextCollectionAt
               ? new Date(item.nextCollectionAt).getTime()
               : Number.NaN;
-            const isDue = Number.isFinite(nextCollectionTime) && nextCollectionTime <= now;
-            const canCollect = item.canCollect || pendingAmount > 0 || isDue;
+            const canCollect = item.canCollect;
             const isCollecting = collectMutation.isPending && collectMutation.variables === item.id;
             const displayAmount = pendingAmount > 0
               ? pendingAmount
@@ -217,7 +216,7 @@ export function ProductEarningsCollectionSection() {
                     ) : Number.isFinite(nextCollectionTime) ? (
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-white/70">
                         <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {copy.nextCollection}: {formatCountdown(nextCollectionTime - now, localeForLang(lang))}
+                        {copy.nextCollection}: {formatProductCollectionCountdown(nextCollectionTime - now, localeForLang(lang))}
                       </p>
                     ) : null}
                   </div>

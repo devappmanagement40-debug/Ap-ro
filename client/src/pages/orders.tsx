@@ -1,12 +1,16 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ChevronLeft, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { rebrandText } from "@/lib/content";
-import { useI18n } from "@/lib/i18n";
+import { localeForLang, useI18n } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { PRODUCT_EARNINGS_COLLECTION_COPY } from "@/components/product-earnings-collection";
 
 function isProductActive(product: any): boolean {
   return product.status === "active" && Number(product.daysRemaining) > 0;
@@ -38,15 +42,49 @@ function EmptyProductsIllustration() {
 }
 
 export default function OrdersPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { t, lang } = useI18n();
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const collectionCopy = PRODUCT_EARNINGS_COLLECTION_COPY[lang];
+  const [now, setNow] = useState(() => Date.now());
 
   const { data: userProducts = [], isLoading, isError, refetch } = useQuery<any[]>({
     queryKey: ["/api/user/products"],
     refetchInterval: 60_000,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
+  });
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const collectMutation = useMutation({
+    mutationFn: async (userProductId: number) => {
+      const response = await apiRequest("POST", `/api/user/products/${userProductId}/collect`);
+      return response.json() as Promise<{ amount: string }>;
+    },
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["/api/user/products"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/user/income-summary"] }),
+      ]);
+      await refreshUser();
+      toast({
+        title: collectionCopy.success,
+        description: `USDT ${Number(result.amount).toLocaleString(localeForLang(lang), {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`,
+      });
+    },
+    onError: async (error: Error) => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/user/products"] });
+      toast({ title: error.message, variant: "destructive" });
+    },
   });
 
   if (!user) return null;
@@ -130,6 +168,16 @@ export default function OrdersPage() {
                 imageUrl: null,
                 cardColor: null,
               };
+              const pendingAmount = Math.max(0, Number(up.collectibleAmount) || 0);
+              const nextCollectionAt = up.nextCollectionAt ?? null;
+              const nextCollectionTime = nextCollectionAt ? new Date(nextCollectionAt).getTime() : Number.NaN;
+              const isCollectionDue = Number.isFinite(nextCollectionTime) && nextCollectionTime <= now;
+              const hasManualCollection = (up.earningsMode ?? product.earningsMode) === "daily_collectible_24h"
+                && (productIsActive || pendingAmount > 0);
+              const canCollect = !!up.canCollect || (pendingAmount > 0 && isCollectionDue);
+              const displayCollectionAmount = pendingAmount > 0
+                ? pendingAmount
+                : Math.max(0, Number(product.dailyEarnings || 0));
               const productCurrency = "USDT";
               const details = [
                 {
@@ -173,6 +221,15 @@ export default function OrdersPage() {
                   active={productIsActive}
                   statusLabel={productIsActive ? t.ordersOngoing : t.ordersStatusDone}
                   rootTestId={`order-card-${up.id}`}
+                  collection={hasManualCollection ? {
+                    amount: displayCollectionAmount,
+                    canCollect,
+                    nextCollectionAt,
+                    now,
+                    isCollecting: collectMutation.isPending && collectMutation.variables === up.id,
+                    isBusy: collectMutation.isPending,
+                    onCollect: () => collectMutation.mutate(up.id),
+                  } : undefined}
                 />
               );
             })}

@@ -1053,11 +1053,32 @@ export async function registerRoutes(
           ? new Date(up.userProduct.lastEarningDate)
           : null;
         const purchasedAt = new Date(up.userProduct.purchaseDate);
-        const nextCollectionAt = !isActive
-          ? null
-          : isDailyEarnings
-            ? new Date((lastEarningDate ?? purchasedAt).getTime() + 24 * 60 * 60 * 1000)
-            : new Date(purchasedAt.getTime() + Number(purchaseSnapshot.cycleDays) * 24 * 60 * 60 * 1000);
+        const dayInMilliseconds = 24 * 60 * 60 * 1000;
+        const lastCollectedAt = up.userProduct.lastCollectedAt
+          ? new Date(up.userProduct.lastCollectedAt)
+          : null;
+        const now = Date.now();
+        const nextEarningAt = isActive && isDailyEarnings
+          ? (lastEarningDate ?? purchasedAt).getTime() + dayInMilliseconds
+          : null;
+        const nextCooldownAt = lastCollectedAt
+          ? lastCollectedAt.getTime() + dayInMilliseconds
+          : null;
+        const manualCollectionDates = isCollectible
+          ? [nextEarningAt, nextCooldownAt].filter((date): date is number => date !== null)
+          : [];
+        const nextCollectionAt = isCollectible
+          ? manualCollectionDates.length > 0
+            ? new Date(Math.max(...manualCollectionDates))
+            : null
+          : !isActive
+            ? null
+            : isDailyEarnings && nextEarningAt !== null
+              ? new Date(nextEarningAt)
+              : new Date(purchasedAt.getTime() + Number(purchaseSnapshot.cycleDays) * dayInMilliseconds);
+        const collectionCooldownElapsed = !lastCollectedAt ||
+          now >= lastCollectedAt.getTime() + dayInMilliseconds;
+        const pendingAmount = Number(up.userProduct.pendingEarnings || 0);
 
         return {
           id: up.userProduct.id,
@@ -1069,7 +1090,7 @@ export async function registerRoutes(
           pendingEarnings: up.userProduct.pendingEarnings,
           earningsMode: purchaseSnapshot.earningsMode ?? null,
           collectibleAmount: isCollectible ? up.userProduct.pendingEarnings : "0",
-          canCollect: isCollectible && Number(up.userProduct.pendingEarnings || 0) > 0,
+          canCollect: isCollectible && pendingAmount > 0 && collectionCooldownElapsed,
           assignedByAdmin: up.userProduct.assignedByAdmin,
           nextCollectionAt,
           status: isActive ? "active" : "completed",

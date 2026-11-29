@@ -184,6 +184,25 @@ test("manual collection credits new purchases exactly once and leaves older sche
     const completedClaim = await storage.collectUserProductEarnings(user.id, completedManualPurchase.id);
     assert.equal(completedClaim.amount, "0.10");
 
+    await database.db.update(userProducts)
+      .set({ lastEarningDate: new Date(Date.now() - 25 * 60 * 60 * 1000) })
+      .where(eq(userProducts.id, manualPurchase.id));
+    await assert.rejects(
+      storage.collectUserProductEarnings(user.id, manualPurchase.id),
+      (error: unknown) =>
+        error instanceof ProductEarningsCollectionError && error.code === "not_ready",
+    );
+    const [cooldownBlockedPurchase] = await database.db.select()
+      .from(userProducts)
+      .where(eq(userProducts.id, manualPurchase.id));
+    assert.equal(cooldownBlockedPurchase.pendingEarnings, "0.25");
+
+    await database.db.update(userProducts)
+      .set({ lastCollectedAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })
+      .where(eq(userProducts.id, manualPurchase.id));
+    const secondCollection = await storage.collectUserProductEarnings(user.id, manualPurchase.id);
+    assert.equal(secondCollection.amount, "0.25");
+
     await assert.rejects(
       storage.collectUserProductEarnings(user.id, legacyCycleEndPurchase.id),
       (error: unknown) =>
@@ -199,13 +218,14 @@ test("manual collection credits new purchases exactly once and leaves older sche
         eq(transactions.type, "earning"),
       ));
 
-    assert.equal(afterCollection.totalEarningsUsdt, "0.80000000");
+    assert.equal(afterCollection.totalEarningsUsdt, "1.05000000");
     assert.equal(finalPurchases.find((purchase) => purchase.id === manualPurchase.id)?.pendingEarnings, "0.00");
+    assert.ok(finalPurchases.find((purchase) => purchase.id === manualPurchase.id)?.lastCollectedAt);
     assert.ok(finalPurchases.find((purchase) => purchase.id === completedManualPurchase.id)?.earningsPaidAt);
-    assert.equal(earningTransactions.length, 3);
+    assert.equal(earningTransactions.length, 4);
     assert.deepEqual(
       earningTransactions.map((transaction) => transaction.amount).sort(),
-      ["0.10", "0.20", "0.50"],
+      ["0.10", "0.20", "0.25", "0.50"],
     );
   } finally {
     if (pool) await pool.end();

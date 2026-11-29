@@ -41,9 +41,9 @@ const SINGLE_PRODUCT_CATEGORY_MIGRATION_KEY = "__migration_single_product_catego
 const LEADER_SALARY_CATALOG_INITIALIZED_KEY = "leaderSalaryCatalogInitialized";
 const STAKING_CATALOG_INITIALIZED_KEY = "__migration_staking_catalog_initialized_v1";
 const NEW_PURCHASE_EARNINGS_COPY =
-  "Pour tout nouvel achat, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h à compter de l’achat. Les montants non collectés s’accumulent. Les achats antérieurs conservent leur calendrier de gains.";
+  "Pour tout nouvel achat, les gains deviennent collectables après chaque période complète de 24 h. Après une collecte, attendez 24 h avant la suivante. Les montants non collectés s’accumulent; les achats antérieurs conservent leur calendrier.";
 const NEW_PURCHASE_EARNINGS_POPUP_COPY =
-  "🔥 Nouvel achat : collectez vos gains sur la page Revenus après chaque période complète de 24 h.";
+  "🔥 Nouvel achat : collectez vos gains après chaque période complète de 24 h. Après une collecte, la suivante est disponible 24 h plus tard.";
 
 async function migrateReferralCodes(): Promise<number> {
   return db.transaction(async (tx) => {
@@ -141,6 +141,7 @@ export async function seed() {
   await db.execute(sql`ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "max_owned" integer NOT NULL DEFAULT 0`);
   await db.execute(sql`ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "collect_at_end" boolean NOT NULL DEFAULT false`);
   await db.execute(sql`ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "stock_percentage" integer NOT NULL DEFAULT 0`);
+  await db.execute(sql`ALTER TABLE "user_products" ADD COLUMN IF NOT EXISTS "last_collected_at" timestamp`);
 
   // Existing purchases did not store the product definition used at purchase.
   // Preserve the currently linked catalog values as their immutable baseline.
@@ -1058,11 +1059,19 @@ export async function seed() {
 
   const scheduleCopyMigrations: Array<{ key: string; oldValues: string[]; newValue: string }> = [
     {
+      key: "popupLine6",
+      oldValues: [
+        "🔥 Nouvel achat : collectez vos gains sur la page Revenus après chaque période complète de 24 h.",
+      ],
+      newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
+    },
+    {
       key: "popupLine7",
       oldValues: [
         "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
         "🔥 Explore : gains après chaque période complète de 24 h; Parcours et Offres : gains en fin de cycle",
         "🔥 Les gains sont crédités automatiquement à la fin du cycle du produit",
+        "🔥 Nouvel achat : collectez vos gains sur la page Revenus après chaque période complète de 24 h.",
       ],
       newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
     },
@@ -1072,8 +1081,9 @@ export async function seed() {
         "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
         "Les gains des produits sont crédités automatiquement à la fin de leur cycle.",
         "Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+        "Pour les nouveaux achats, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
       ],
-      newValue: "Pour les nouveaux achats, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
+      newValue: NEW_PURCHASE_EARNINGS_COPY,
     },
     {
       key: "content_orders_infoLine1",
@@ -1083,8 +1093,9 @@ export async function seed() {
         "Le premier gain est disponible immédiatement après l'achat. Collectez vos gains dans la section Revenu, puis collectez un nouveau gain toutes les 24 heures.",
         "Les gains du produit sont crédités automatiquement sur le solde des gains à la fin du cycle indiqué. Aucune collecte manuelle n'est nécessaire.",
         "Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+        "Pour les nouveaux achats, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
       ],
-      newValue: "Pour les nouveaux achats, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
+      newValue: NEW_PURCHASE_EARNINGS_COPY,
     },
     {
       key: "content_rules_section3Body",
@@ -1093,8 +1104,9 @@ export async function seed() {
         "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Les gains sont crédités automatiquement sur le solde des gains à la fin du cycle\n- Consultez les conditions du produit avant de confirmer",
         "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Le premier gain est disponible immédiatement après l'achat\n- Collectez vos gains dans la section Revenu, puis collectez un nouveau gain toutes les 24 heures",
         "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l'achat\n- Les achats antérieurs gardent leurs conditions de crédit",
+        "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Les gains des nouveaux achats deviennent collectables après chaque période complète de 24 h\n- Après une collecte, attendez 24 h avant la suivante; les gains non collectés s'accumulent",
       ],
-      newValue: "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Les gains des nouveaux achats sont collectables sur la page Revenus après chaque période complète de 24 h\n- Les montants non collectés s'accumulent; les achats antérieurs gardent leurs conditions",
+      newValue: "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Les gains des nouveaux achats deviennent collectables après chaque période complète de 24 h\n- Après une collecte, attendez 24 h avant la suivante; les gains non collectés s'accumulent",
     },
     {
       key: "content_rulespage_exploreAnswer",
@@ -1102,8 +1114,9 @@ export async function seed() {
         "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Consultez chaque fiche pour connaître son prix et les revenus annoncés.",
         "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Les gains Explore sont crédités sur le solde des gains après chaque période complète de 24 heures suivant l’achat, sans versement supplémentaire à la fin du cycle. Consultez chaque fiche pour connaître son prix et les revenus annoncés.",
         "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Pour tout nouvel achat, les gains sont crédités après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+        "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Pour tout nouvel achat, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h à compter de l’achat. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
       ],
-      newValue: "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Pour tout nouvel achat, les gains deviennent collectables sur la page Revenus après chaque période complète de 24 h à compter de l’achat. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
+      newValue: "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Pour tout nouvel achat, les gains deviennent collectables après chaque période complète de 24 h. Après une collecte, attendez 24 h avant la suivante. Les montants non collectés s’accumulent; les achats antérieurs gardent leurs conditions.",
     },
     {
       key: "content_rulespage_s1b2",
@@ -1112,6 +1125,7 @@ export async function seed() {
         "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours, Offres et VIP à la fin du cycle. Aucune collecte manuelle n’est nécessaire.",
         "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
         "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.",
+        "Pour tout nouvel achat, les gains deviennent collectables après chaque période complète de 24 h. Après une collecte, attendez 24 h avant la suivante. Les montants non collectés s’accumulent; les achats antérieurs conservent leur calendrier.",
       ],
       newValue: NEW_PURCHASE_EARNINGS_COPY,
     },
@@ -1121,6 +1135,7 @@ export async function seed() {
         "Explore crédite les gains après chaque période complète de 24 heures. Parcours et Offres créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
         "Explore crédite les gains après chaque période complète de 24 heures. Parcours, Offres et VIP créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
         "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.",
+        "Pour tout nouvel achat, les gains deviennent collectables après chaque période complète de 24 h. Après une collecte, attendez 24 h avant la suivante. Les montants non collectés s’accumulent; les achats antérieurs conservent leur calendrier.",
       ],
       newValue: NEW_PURCHASE_EARNINGS_COPY,
     },

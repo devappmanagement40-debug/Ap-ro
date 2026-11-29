@@ -159,6 +159,7 @@ export const userProducts = pgTable("user_products", {
   productSnapshot: jsonb("product_snapshot").$type<ProductSnapshot>(),
   purchaseDate: timestamp("purchase_date").notNull().defaultNow(),
   lastEarningDate: timestamp("last_earning_date"),
+  lastCollectedAt: timestamp("last_collected_at"),
   daysRemaining: integer("days_remaining").notNull(),
   totalEarned: decimal("total_earned", { precision: 15, scale: 2 }).notNull().default("0"),
   pendingEarnings: decimal("pending_earnings", { precision: 15, scale: 2 }).notNull().default("0"),

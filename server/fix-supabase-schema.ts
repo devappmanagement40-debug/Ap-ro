@@ -18,6 +18,7 @@ async function fix() {
     await exec(`ALTER TABLE user_products ADD COLUMN IF NOT EXISTS total_earned decimal(15,2) NOT NULL DEFAULT 0`, "user_products.total_earned");
     await exec(`ALTER TABLE user_products ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true`, "user_products.is_active");
     await exec(`ALTER TABLE user_products ADD COLUMN IF NOT EXISTS assigned_by_admin boolean NOT NULL DEFAULT false`, "user_products.assigned_by_admin");
+    await exec(`ALTER TABLE user_products ADD COLUMN IF NOT EXISTS last_collected_at timestamp`, "user_products.last_collected_at");
     // Remove unused columns from user_products if they exist
     await exec(`ALTER TABLE user_products DROP COLUMN IF EXISTS earnings_collected`, "drop user_products.earnings_collected");
     await exec(`ALTER TABLE user_products DROP COLUMN IF EXISTS status`, "drop user_products.status");

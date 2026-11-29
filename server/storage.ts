@@ -1156,6 +1156,20 @@ export class DatabaseStorage implements IStorage {
         );
       }
 
+      const now = new Date();
+      const collectionCooldownMs = 24 * 60 * 60 * 1000;
+      const lastCollectedAt = current.lastCollectedAt?.getTime();
+      if (
+        lastCollectedAt !== undefined &&
+        Number.isFinite(lastCollectedAt) &&
+        now.getTime() < lastCollectedAt + collectionCooldownMs
+      ) {
+        throw new ProductEarningsCollectionError(
+          "not_ready",
+          "La prochaine collecte sera disponible 24 h après la dernière collecte.",
+        );
+      }
+
       const amount = Number(current.pendingEarnings || "0");
       if (!Number.isFinite(amount) || amount <= 0) {
         throw new ProductEarningsCollectionError(
@@ -1193,6 +1207,7 @@ export class DatabaseStorage implements IStorage {
       });
       await tx.update(userProducts).set({
         pendingEarnings: "0",
+        lastCollectedAt: now,
         earningsPaidAt: !current.isActive || current.daysRemaining <= 0 ? new Date() : null,
       }).where(eq(userProducts.id, userProductId));
 
