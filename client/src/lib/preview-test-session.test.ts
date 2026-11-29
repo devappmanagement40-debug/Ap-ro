@@ -17,6 +17,7 @@ test("test session supplies synthetic member and admin identities", async () => 
 test("read-only fixtures cover account, product, history and admin views", async () => {
   const endpoints = [
     "/api/user/products",
+    "/api/user/income-summary",
     "/api/products",
     "/api/history/all",
     "/api/admin/stats",
@@ -35,6 +36,11 @@ test("read-only fixtures cover account, product, history and admin views", async
     assert.equal(response.status, 200, endpoint);
     assert.equal(response.headers.get("X-Preview-Test-Fixture"), "read-only-fixture");
   }
+
+  const purchasedProductsResponse = await createPreviewTestApiResponse("member", "/api/user/products", "GET");
+  const purchasedProducts = await purchasedProductsResponse.json();
+  assert.equal(purchasedProducts[0].earningsMode, "daily_collectible_24h");
+  assert.equal(purchasedProducts[0].collectibleAmount, "0.25");
 });
 
 test("member screens can show empty product and history responses", async () => {
@@ -102,6 +108,7 @@ test("all API writes are blocked in the preview test session", async () => {
     ["POST", "/api/deposits"],
     ["POST", "/api/withdrawals"],
     ["POST", "/api/products/901/purchase"],
+    ["POST", "/api/user/products/9902/collect"],
     ["PUT", "/api/admin/products/901"],
     ["PATCH", "/api/admin/settings"],
     ["POST", "/api/admin/channels"],

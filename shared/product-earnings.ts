@@ -1,5 +1,6 @@
 export type ProductEarningsMode =
   | "daily_24h"
+  | "daily_collectible_24h"
   | "legacy_explore_daily"
   | "legacy_cycle_end";
 
@@ -36,7 +37,9 @@ export function getUnpaidProductEarnings({
   previousPending: number;
   collectAtEnd: boolean;
 }): number {
-  if (earningsMode === "daily_24h") return previousPending;
+  if (earningsMode === "daily_24h" || earningsMode === "daily_collectible_24h") {
+    return previousPending;
+  }
   return collectAtEnd ? previousTotal : previousPending;
 }
 
@@ -48,7 +51,11 @@ export function isDailyProductEarnings({
   productType,
   earningsMode,
 }: Pick<ProductEarningsSettlementInput, "productType" | "earningsMode">): boolean {
-  if (earningsMode === "daily_24h" || earningsMode === "legacy_explore_daily") return true;
+  if (
+    earningsMode === "daily_24h" ||
+    earningsMode === "daily_collectible_24h" ||
+    earningsMode === "legacy_explore_daily"
+  ) return true;
   if (earningsMode === "legacy_cycle_end") return false;
   return isLegacyExploreType(productType);
 }
@@ -68,6 +75,17 @@ export function calculateProductEarningsSettlement({
   const isDaily = isDailyProductEarnings({ productType, earningsMode });
   const accrued = roundCurrency(dailyEarnings * cyclesToAccrue);
   const totalEarned = roundCurrency(previousTotal + accrued);
+
+  if (earningsMode === "daily_collectible_24h") {
+    return {
+      accrued,
+      totalEarned,
+      pendingEarnings: roundCurrency(previousPending + accrued),
+      payout: 0,
+      isExplore,
+      isDaily,
+    };
+  }
 
   if (isDaily) {
     // New daily purchases have already paid previousTotal; only release

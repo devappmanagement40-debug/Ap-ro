@@ -26,6 +26,7 @@
     "test:task-rewards": "tsx --test server/task-rewards-policy.test.ts",
     "test:leader-salary": "tsx --test shared/leader-salary-defaults.test.ts shared/leader-salary-policy.test.ts shared/leader-salary-validation.test.ts shared/vip-progress.test.ts",
     "test:startup-safety": "tsx --test server/startup-safety.test.ts",
+    "test:product-earnings": "tsx --test shared/product-earnings.test.ts server/product-earnings-collection.test.ts",
     "test:product-categories": "tsx --test shared/product-categories.test.ts",
     "test:product-purchase-policy": "tsx --test shared/product-purchase-policy.test.ts",
     "test:product-card-color": "tsx --test shared/product-card-color.test.ts",

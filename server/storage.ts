@@ -64,6 +64,18 @@ export class LeaderSalaryClaimError extends Error {
   }
 }
 
+export type ProductEarningsCollectionErrorCode = "not_found" | "not_collectible" | "not_ready";
+
+export class ProductEarningsCollectionError extends Error {
+  constructor(
+    public readonly code: ProductEarningsCollectionErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ProductEarningsCollectionError";
+  }
+}
+
 export type TaskWithStatus = Task & {
   isCompleted: boolean;
   canClaim: boolean;
@@ -150,6 +162,10 @@ export interface IStorage {
     quantity: number,
     expectedUnitPriceCents?: number,
   ): Promise<ProductPurchaseBatchResult>;
+  collectUserProductEarnings(userId: number, userProductId: number): Promise<{
+    amount: string;
+    totalEarningsUsdt: string;
+  }>;
   updateUserProduct(id: number, data: Partial<UserProduct>): Promise<UserProduct>;
   revokeUserProduct(userId: number, userProductId: number): Promise<boolean>;
   closeLegacyPurchasedProducts(): Promise<{ closedCount: number; pendingXof: number }>;
@@ -984,7 +1000,7 @@ export class DatabaseStorage implements IStorage {
         .values(Array.from({ length: quantity }, () => ({
           userId,
           productId,
-          productSnapshot: { ...product, earningsMode: "daily_24h" as const },
+          productSnapshot: { ...product, earningsMode: "daily_collectible_24h" as const },
           daysRemaining: product.cycleDays,
           assignedByAdmin: false,
           lastEarningDate: purchaseDate,
@@ -1051,11 +1067,13 @@ export class DatabaseStorage implements IStorage {
       await this.updateUser(userId, { hasActiveProduct: true });
     }
 
-    // Product snapshots preserve payout terms; new user purchases use the daily 24-hour mode.
+    // Product snapshots preserve payout terms; new user purchases require manual daily collection.
     const [userProduct] = await db.insert(userProducts).values({
       userId,
       productId,
-      productSnapshot: assignedByAdmin ? product : { ...product, earningsMode: "daily_24h" as const },
+      productSnapshot: assignedByAdmin
+        ? product
+        : { ...product, earningsMode: "daily_collectible_24h" as const },
       daysRemaining: product.cycleDays,
       assignedByAdmin,
       lastEarningDate: new Date(),
@@ -1075,6 +1093,109 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userProducts.id, id))
       .returning();
     return updated;
+  }
+
+  async collectUserProductEarnings(
+    userId: number,
+    userProductId: number,
+  ): Promise<{ amount: string; totalEarningsUsdt: string }> {
+    const [candidate] = await db.select({
+      userProduct: userProducts,
+      product: products,
+    }).from(userProducts)
+      .innerJoin(products, eq(userProducts.productId, products.id))
+      .where(and(
+        eq(userProducts.id, userProductId),
+        eq(userProducts.userId, userId),
+      ))
+      .limit(1);
+
+    if (!candidate) {
+      throw new ProductEarningsCollectionError("not_found", "Produit acheté introuvable.");
+    }
+    const candidateSnapshot = (candidate.userProduct.productSnapshot ?? candidate.product) as ProductSnapshot;
+    if (
+      candidateSnapshot.earningsMode !== "daily_collectible_24h" ||
+      candidateSnapshot.currency?.toUpperCase() !== "USDT"
+    ) {
+      throw new ProductEarningsCollectionError(
+        "not_collectible",
+        "La collecte manuelle n’est disponible que pour les nouveaux achats.",
+      );
+    }
+
+    if (candidate.userProduct.isActive && candidate.userProduct.daysRemaining > 0) {
+      await this.accrueProductEarnings([candidate]);
+    }
+
+    return db.transaction(async (tx) => {
+      const [current] = await tx.select()
+        .from(userProducts)
+        .where(and(
+          eq(userProducts.id, userProductId),
+          eq(userProducts.userId, userId),
+        ))
+        .for("update");
+      if (!current) {
+        throw new ProductEarningsCollectionError("not_found", "Produit acheté introuvable.");
+      }
+      if (current.earningsPaidAt) {
+        throw new ProductEarningsCollectionError("not_ready", "Aucun gain n’est disponible à collecter.");
+      }
+
+      const snapshot = (current.productSnapshot ?? candidate.product) as ProductSnapshot;
+      if (
+        snapshot.earningsMode !== "daily_collectible_24h" ||
+        snapshot.currency?.toUpperCase() !== "USDT"
+      ) {
+        throw new ProductEarningsCollectionError(
+          "not_collectible",
+          "La collecte manuelle n’est disponible que pour les nouveaux achats.",
+        );
+      }
+
+      const amount = Number(current.pendingEarnings || "0");
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new ProductEarningsCollectionError(
+          "not_ready",
+          "Aucun gain n’est encore disponible. Réessayez après le prochain délai de 24 h.",
+        );
+      }
+
+      const [user] = await tx.select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .for("update");
+      if (!user) {
+        throw new ProductEarningsCollectionError("not_found", "Utilisateur introuvable.");
+      }
+
+      const currentEarnings = Number(user.totalEarningsUsdt || "0");
+      const currentTodayEarnings = Number(user.todayEarningsUsdt || "0");
+      if (!Number.isFinite(currentEarnings) || !Number.isFinite(currentTodayEarnings)) {
+        throw new Error(`Solde de gains invalide pour l'utilisateur ${userId}`);
+      }
+      const amountText = amount.toFixed(2);
+      const nextBalance = (currentEarnings + amount).toFixed(2);
+
+      await tx.update(users).set({
+        totalEarningsUsdt: nextBalance,
+        todayEarningsUsdt: (currentTodayEarnings + amount).toFixed(2),
+      }).where(eq(users.id, userId));
+      await tx.insert(transactions).values({
+        userId,
+        type: "earning",
+        amount: amountText,
+        currency: "USDT",
+        description: `Collecte des gains — ${snapshot.name}`,
+      });
+      await tx.update(userProducts).set({
+        pendingEarnings: "0",
+        earningsPaidAt: !current.isActive || current.daysRemaining <= 0 ? new Date() : null,
+      }).where(eq(userProducts.id, userProductId));
+
+      return { amount: amountText, totalEarningsUsdt: nextBalance };
+    });
   }
 
   async revokeUserProduct(userId: number, userProductId: number): Promise<boolean> {
@@ -1427,6 +1548,7 @@ export class DatabaseStorage implements IStorage {
           const newPending = settlement.pendingEarnings;
           const newDaysRemaining = Math.max(0, current.daysRemaining - cyclesToAccrue);
           const completedAt = newDaysRemaining === 0 ? new Date() : null;
+          const isManualDailySnapshot = originalProduct.earningsMode === "daily_collectible_24h";
           const newLastEarningDate = cyclesToAccrue > 0
             ? new Date(lastEarning.getTime() + cyclesToAccrue * dayInMilliseconds)
             : lastEarning;
@@ -1468,9 +1590,11 @@ export class DatabaseStorage implements IStorage {
             lastEarningDate: newLastEarningDate,
             daysRemaining: newDaysRemaining,
             totalEarned: newTotal.toFixed(2),
-            pendingEarnings: completedAt ? "0" : newPending.toFixed(2),
+            pendingEarnings: completedAt && !isManualDailySnapshot ? "0" : newPending.toFixed(2),
             isActive: !completedAt,
-            earningsPaidAt: completedAt,
+            earningsPaidAt: isManualDailySnapshot
+              ? completedAt && newPending <= 0 ? completedAt : null
+              : completedAt,
           }).where(eq(userProducts.id, current.id));
         });
       } catch (productError) {
@@ -1486,9 +1610,13 @@ export class DatabaseStorage implements IStorage {
     ];
     if (userId !== undefined) conditions.push(eq(userProducts.userId, userId));
 
-    const completedProducts = await db.select({ id: userProducts.id })
+    const completedProducts = (await db.select({
+      id: userProducts.id,
+      productSnapshot: userProducts.productSnapshot,
+    })
       .from(userProducts)
-      .where(and(...conditions));
+      .where(and(...conditions)))
+      .filter(({ productSnapshot }) => productSnapshot?.earningsMode !== "daily_collectible_24h");
 
     for (const { id } of completedProducts) {
       try {

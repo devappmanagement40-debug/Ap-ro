@@ -46,6 +46,23 @@ const productFixture = {
   requiredVipLevel: 0,
 };
 
+const collectibleProductFixture = {
+  id: 9902,
+  productId: productFixture.id,
+  purchasedAt: "2026-11-28T12:00:00.000Z",
+  lastEarningDate: "2026-11-28T12:00:00.000Z",
+  daysRemaining: 39,
+  totalEarned: "0.25",
+  pendingEarnings: "0.25",
+  collectibleAmount: "0.25",
+  earningsMode: "daily_collectible_24h",
+  canCollect: true,
+  assignedByAdmin: false,
+  nextCollectionAt: "2026-11-29T12:00:00.000Z",
+  status: "active",
+  product: productFixture,
+};
+
 const userFixture = {
   ...fixtureUser("member"),
   createdAt: "2026-01-10T12:00:00.000Z",
@@ -118,7 +135,11 @@ const channelFixtures = [
 ];
 
 const fixtures: Record<string, unknown> = {
-  "/api/user/products": [],
+  "/api/user/products": [collectibleProductFixture],
+  "/api/user/income-summary": {
+    productEarningsUsdt: 17.25,
+    teamEarningsUsdt: 2.5,
+  },
   "/api/products": [{ ...productFixture, isOwned: false, ownedCount: 0 }],
   "/api/history/all": [
     {

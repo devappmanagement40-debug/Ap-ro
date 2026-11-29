@@ -6,6 +6,7 @@ import {
   LeaderSalaryClaimError,
   LeaderSalaryTierHasClaimsError,
   TaskHasClaimsError,
+  ProductEarningsCollectionError,
 } from "./storage";
 import {
   adminTaskCreateSchema,
@@ -18,7 +19,7 @@ import {
   leaderSalaryTierUpdateSchema,
 } from "@shared/leader-salary-validation";
 import bcrypt from "bcryptjs";
-import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
+import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber, type ProductSnapshot } from "@shared/schema";
 import { hasMinimumPasswordLength } from "@shared/password-strength";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
 import {
@@ -972,10 +973,10 @@ export async function registerRoutes(
     }
   });
 
-  // Deprecated compatibility route: product gains can no longer be collected manually.
+  // Deprecated compatibility route: collections are now requested per purchased product.
   app.post("/api/user/collect-final/:userProductId", requireAuth, (_req, res) => {
     return res.status(410).json({
-      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon les conditions de l'achat.",
+      message: "Cette ancienne route n’est plus prise en charge. Collectez chaque nouvel achat depuis la page Revenus.",
     });
   });
 
@@ -1037,10 +1038,12 @@ export async function registerRoutes(
       
       const formattedProducts = userProductsList.map(up => {
         const isActive = up.userProduct.isActive && up.userProduct.daysRemaining > 0;
+        const purchaseSnapshot = (up.userProduct.productSnapshot ?? up.product) as ProductSnapshot;
         const isDailyEarnings = isDailyProductEarnings({
-          productType: up.userProduct.productSnapshot?.productType ?? up.product.productType,
-          earningsMode: up.userProduct.productSnapshot?.earningsMode,
+          productType: purchaseSnapshot.productType,
+          earningsMode: purchaseSnapshot.earningsMode,
         });
+        const isCollectible = purchaseSnapshot.earningsMode === "daily_collectible_24h";
         const lastEarningDate = up.userProduct.lastEarningDate
           ? new Date(up.userProduct.lastEarningDate)
           : null;
@@ -1049,7 +1052,7 @@ export async function registerRoutes(
           ? null
           : isDailyEarnings
             ? new Date((lastEarningDate ?? purchasedAt).getTime() + 24 * 60 * 60 * 1000)
-            : new Date(purchasedAt.getTime() + Number(up.product.cycleDays) * 24 * 60 * 60 * 1000);
+            : new Date(purchasedAt.getTime() + Number(purchaseSnapshot.cycleDays) * 24 * 60 * 60 * 1000);
 
         return {
           id: up.userProduct.id,
@@ -1059,10 +1062,17 @@ export async function registerRoutes(
           daysRemaining: up.userProduct.daysRemaining,
           totalEarned: up.userProduct.totalEarned,
           pendingEarnings: up.userProduct.pendingEarnings,
+          earningsMode: purchaseSnapshot.earningsMode ?? null,
+          collectibleAmount: isCollectible ? up.userProduct.pendingEarnings : "0",
+          canCollect: isCollectible && Number(up.userProduct.pendingEarnings || 0) > 0,
           assignedByAdmin: up.userProduct.assignedByAdmin,
           nextCollectionAt,
           status: isActive ? "active" : "completed",
-          product: up.product,
+          product: {
+            ...purchaseSnapshot,
+            imageUrl: purchaseSnapshot.imageUrl || up.product.imageUrl,
+            cardColor: up.product.cardColor,
+          },
         };
       });
       
@@ -1072,10 +1082,29 @@ export async function registerRoutes(
     }
   });
 
-  // Keep the old paths explicit for outdated clients; neither route can pay out manually.
+  app.post("/api/user/products/:userProductId/collect", requireAuth, async (req, res) => {
+    const userProductId = Number(req.params.userProductId);
+    if (!Number.isSafeInteger(userProductId) || userProductId <= 0) {
+      return res.status(400).json({ message: "Identifiant de produit acheté invalide." });
+    }
+
+    try {
+      const result = await storage.collectUserProductEarnings(req.session.userId!, userProductId);
+      return res.json({ success: true, ...result });
+    } catch (error) {
+      if (error instanceof ProductEarningsCollectionError) {
+        const status = error.code === "not_found" ? 404 : 409;
+        return res.status(status).json({ message: error.message, code: error.code });
+      }
+      console.error("Product earnings collection error:", error);
+      return res.status(500).json({ message: "Impossible de collecter les gains pour le moment." });
+    }
+  });
+
+  // Keep the old global path explicit for outdated clients; collection is per purchase now.
   app.post("/api/user/collect-earnings", requireAuth, (_req, res) => {
     return res.status(410).json({
-      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon les conditions de l'achat.",
+      message: "Cette ancienne route n’est plus prise en charge. Collectez chaque nouvel achat depuis la page Revenus.",
     });
   });
 

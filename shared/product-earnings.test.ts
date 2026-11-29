@@ -78,6 +78,51 @@ test("new purchases of every product type pay after each full 24-hour period", (
   }
 });
 
+test("new collectible purchases accumulate completed 24-hour gains without automatic payout", () => {
+  const result = calculateProductEarningsSettlement({
+    productType: "wellness",
+    earningsMode: "daily_collectible_24h",
+    dailyEarnings: 1.25,
+    cyclesToAccrue: 3,
+    previousTotal: 2.5,
+    previousPending: 1.25,
+    cycleCompleted: false,
+    collectAtEnd: true,
+  });
+
+  assert.deepEqual(result, {
+    accrued: 3.75,
+    totalEarned: 6.25,
+    pendingEarnings: 5,
+    payout: 0,
+    isExplore: false,
+    isDaily: true,
+  });
+});
+
+test("a completed collectible purchase keeps its final amount pending for manual collection", () => {
+  const result = calculateProductEarningsSettlement({
+    productType: "activity",
+    earningsMode: "daily_collectible_24h",
+    dailyEarnings: 0.5,
+    cyclesToAccrue: 1,
+    previousTotal: 4,
+    previousPending: 0.5,
+    cycleCompleted: true,
+    collectAtEnd: true,
+  });
+
+  assert.equal(result.totalEarned, 4.5);
+  assert.equal(result.pendingEarnings, 1);
+  assert.equal(result.payout, 0);
+  assert.equal(getUnpaidProductEarnings({
+    earningsMode: "daily_collectible_24h",
+    previousTotal: result.totalEarned,
+    previousPending: result.pendingEarnings,
+    collectAtEnd: true,
+  }), 1);
+});
+
 test("new daily purchases do not pay previously credited totals again at cycle end", () => {
   const result = calculateProductEarningsSettlement({
     productType: "wellness",

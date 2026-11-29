@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { ChevronLeft, CreditCard, Package, UsersRound, Wifi } from "lucide-react";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { DiamantBrand } from "@/components/diamant-brand";
+import { ProductEarningsCollectionSection } from "@/components/product-earnings-collection";
 
 const MEMBER_ACCENT = "#00c83c";
 const BALANCE_CARD_CLASS_NAME =
@@ -202,6 +203,7 @@ export default function EarningsPage() {
             </article>
             ))}
           </div>
+          <ProductEarningsCollectionSection />
           {incomeSummaryQuery.isError && (
             <p className="mt-2 text-center text-xs text-amber-200" role="alert">{balanceCopy.summaryUnavailable}</p>
           )}
