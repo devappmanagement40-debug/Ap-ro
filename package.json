@@ -33,6 +33,7 @@
     "test:vip-progress": "tsx --test shared/vip-progress.test.ts",
     "test:admin-pin": "tsx --test server/admin-pin-security.test.ts",
     "test:home-video": "tsx --test server/home-video-validation.test.ts",
+    "test:admin-settings": "tsx --test client/src/lib/admin-settings-request.test.ts client/src/lib/queryClient.test.ts",
     "test:axiom-presentation": "tsx --test shared/axiom-presentation-content.test.ts",
     "test:preview-test-session": "tsx --test client/src/lib/preview-test-session.test.ts"
   },

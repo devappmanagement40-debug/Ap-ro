@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { fetchApi } from "./api-network-error";
 
 function looksLikeHtmlDocument(value: string): boolean {
   return /<!doctype\s+html\b|<html(?:\s|>)/i.test(value.slice(0, 2048));
@@ -63,7 +64,7 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const res = await fetch(url, {
+  const res = await fetchApi(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
@@ -80,7 +81,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    const res = await fetchApi(queryKey.join("/") as string, {
       credentials: "include",
     });
 

@@ -351,6 +351,7 @@ export interface IStorage {
   getSetting(key: string): Promise<string | null>;
   getSettings(): Promise<Record<string, string>>;
   setSetting(key: string, value: string, modifiedBy?: number): Promise<void>;
+  setSettings(values: Record<string, string>, modifiedBy?: number): Promise<void>;
   processEarningsForUser(userId: number): Promise<void>;
 
   // Admin
@@ -3503,12 +3504,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async setSetting(key: string, value: string, modifiedBy?: number): Promise<void> {
-    const existing = await db.select().from(platformSettings).where(eq(platformSettings.key, key));
-    if (existing.length > 0) {
-      await db.update(platformSettings).set({ value, modifiedBy, modifiedAt: new Date() }).where(eq(platformSettings.key, key));
-    } else {
-      await db.insert(platformSettings).values({ key, value, modifiedBy, modifiedAt: new Date() });
-    }
+    await this.setSettings({ [key]: value }, modifiedBy);
+  }
+
+  async setSettings(values: Record<string, string>, modifiedBy?: number): Promise<void> {
+    const modifiedAt = new Date();
+    const rows = Object.entries(values).map(([key, value]) => ({ key, value, modifiedBy, modifiedAt }));
+    if (!rows.length) return;
+    // One atomic statement avoids partial form saves and two DB round trips
+    // per field over the connection to the settings database.
+    await db.insert(platformSettings).values(rows).onConflictDoUpdate({
+      target: platformSettings.key,
+      set: { value: sql`excluded.value`, modifiedBy, modifiedAt },
+    });
     this.settingsCache = null;
   }
 

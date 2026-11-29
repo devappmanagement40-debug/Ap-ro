@@ -14,3 +14,9 @@ Plesk uses Node 21.7.3 and pnpm. When switching domains, recheck the Application
 **Why:** Plesk resolves the startup file relative to Application root, and the full build output is required when using `dist` as that root.
 
 **How to apply:** Deploy the complete project and build output, verify the configured startup file exists relative to Application root, then check `/api/health` and `/api/auth/countries` after restart. Confirm the health response reports the intended public URL source and database before accepting payments.
+
+Ne pas ajouter l’URL du site dans le code ni la mentionner dans les comptes rendus ou notes de suivi.
+
+**Why:** L’utilisateur a explicitement corrigé l’ajout du lien à une note de suivi et sa mention dans les réponses.
+
+**How to apply:** Utiliser le lien fourni uniquement pour les vérifications demandées, sans le recopier dans les fichiers, les réponses ou les pièces jointes du suivi.

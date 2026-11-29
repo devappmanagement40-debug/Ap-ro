@@ -26,6 +26,7 @@
 - [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.
 - [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.
 - [Plesk runtime configuration](plesk-runtime-config.md) — set the public URL through Plesk, never a hard-coded fallback; Search Console is needed to identify the Safe Browsing issue.
+- [Passenger headers and interrupted saves](passenger-internal-headers.md) — internal headers alone do not prove a leak; read back writes after response loss, never automatically resend.
 - [DIAMANT public metadata](diamant-public-metadata.md) — omit all public page and install-manifest descriptions.
 - [Generated-image transparency](generated-image-transparency.md) — check PNG alpha; a checkerboard may be baked into RGB and remain visible in the UI.
 - [GitHub push policy](github-push-policy.md) — the user makes project pushes; keep verified changes in the workspace unless asked otherwise.

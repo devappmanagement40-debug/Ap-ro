@@ -12,7 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
+import { saveAdminSettings } from "@/lib/admin-settings-request";
 import { Loader2, Save, Link, Clock, Users, PowerOff, Power, HandCoins, Zap } from "lucide-react";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import { DEFAULT_SUPPORT_TELEGRAM_URL } from "@shared/support-settings";
@@ -178,8 +179,7 @@ function WithdrawalModeToggle() {
     const newMode = currentMode === "manual" ? "semi_auto" : "manual";
     setToggling(true);
     try {
-      const response = await apiRequest("POST", "/api/admin/settings", { withdrawalMode: newMode });
-      if (!response.ok) throw new Error("Erreur serveur");
+      await saveAdminSettings({ withdrawalMode: newMode });
       await queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
       toast({
         title: newMode === "manual"
@@ -248,10 +248,9 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
   const toggleMaintenance = async (enable: boolean) => {
     setMaintenanceToggling(true);
     try {
-      const response = await apiRequest("POST", "/api/admin/settings", {
+      await saveAdminSettings({
         maintenanceMode: String(enable),
       });
-      if (!response.ok) throw new Error("Erreur serveur");
       await queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
       toast({
         title: enable ? "🔴 Site mis hors service" : "🟢 Site remis en ligne",
@@ -438,12 +437,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
         groupEnabled: String(data.groupEnabled),
         withdrawalEnabled: String(data.withdrawalEnabled),
       };
-      const response = await apiRequest("POST", "/api/admin/settings", serialized);
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.message || "Erreur");
-      }
-      return response.json();
+      await saveAdminSettings(serialized);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });

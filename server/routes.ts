@@ -4686,6 +4686,7 @@ export async function registerRoutes(
         }
       }
 
+      const valuesToSave: Record<string, string> = {};
       for (const [key, value] of entries) {
         if (key === "withdrawalMode") {
           const mode = normalizeWithdrawalMode(typeof value === "string" ? value : undefined);
@@ -4695,13 +4696,13 @@ export async function registerRoutes(
           ) {
             return res.status(400).json({ message: "Mode de retrait invalide" });
           }
-          await storage.setSetting(key, mode, req.session.userId);
+          valuesToSave[key] = mode;
         } else if (referralCommissionSettingKeys.has(key)) {
           const rate = parseReferralCommissionRate(value)!;
-          await storage.setSetting(key, String(rate), req.session.userId);
+          valuesToSave[key] = String(rate);
         } else if (key === withdrawalFeeSettingKey) {
           const rate = parseWithdrawalFeePercent(value)!;
-          await storage.setSetting(key, String(rate), req.session.userId);
+          valuesToSave[key] = String(rate);
         } else {
           const normalizedValue = typeof value === "string" && [
             "supportLink",
@@ -4711,9 +4712,13 @@ export async function registerRoutes(
           ].includes(key)
             ? normalizeTelegramSupportUrl(value)
             : value;
-          await storage.setSetting(key, normalizedValue as string, req.session.userId);
+          if (!["string", "number", "boolean"].includes(typeof normalizedValue)) {
+            return res.status(400).json({ message: "Valeur de paramètre invalide." });
+          }
+          valuesToSave[key] = String(normalizedValue);
         }
       }
+      await storage.setSettings(valuesToSave, req.session.userId);
       await storage.logAdminAction(req.session.userId!, "update_settings", null, `Paramètres modifiés`);
       res.json({ success: true });
     } catch (error: any) {

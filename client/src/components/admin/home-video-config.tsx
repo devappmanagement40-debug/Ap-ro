@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
-import { queryClient } from "@/lib/queryClient";
+import { errorMessageFromResponse, queryClient } from "@/lib/queryClient";
+import { fetchApi, isTransportError } from "@/lib/api-network-error";
 
 const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
 
@@ -15,7 +16,8 @@ export default function AdminHomeVideoConfig() {
   const confirm = useConfirmDialog();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { data: settings } = useQuery<Record<string, string>>({
+  const [notice, setNotice] = useState("");
+  const { data: settings, isLoading, isError, refetch, isFetching } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
   const videoUrl = settings?.homePresentationVideoUrl || "";
@@ -45,24 +47,30 @@ export default function AdminHomeVideoConfig() {
     }
 
     setUploading(true);
+    setNotice("");
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const response = await fetch("/api/admin/home-video", {
+      const response = await fetchApi("/api/admin/home-video", {
         method: "POST",
         body: formData,
         credentials: "include",
       });
-      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(result.message || "Impossible d’enregistrer la vidéo.");
+        throw new Error(errorMessageFromResponse(
+          await response.text(), response.headers.get("content-type") || "", response.status,
+        ));
       }
 
       await queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
       toast({ title: "Vidéo de présentation enregistrée" });
     } catch (error) {
+      if (isTransportError(error)) {
+        setNotice("La connexion a été interrompue après l’envoi. Vérifiez la vidéo affichée avant de renvoyer le fichier : le serveur peut l’avoir enregistré.");
+        await refetch();
+      }
       toast({
-        title: "Échec de l’envoi",
+        title: isTransportError(error) ? "Envoi non confirmé" : "Échec de l’envoi",
         description: error instanceof Error ? error.message : "Réessayez plus tard.",
         variant: "destructive",
       });
@@ -74,20 +82,26 @@ export default function AdminHomeVideoConfig() {
   async function deleteVideo() {
     if (!(await confirm({ message: "Supprimer la vidéo de présentation de la page d’accueil ?" }))) return;
     setDeleting(true);
+    setNotice("");
     try {
-      const response = await fetch("/api/admin/home-video", {
+      const response = await fetchApi("/api/admin/home-video", {
         method: "DELETE",
         credentials: "include",
       });
-      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(result.message || "Impossible de supprimer la vidéo.");
+        throw new Error(errorMessageFromResponse(
+          await response.text(), response.headers.get("content-type") || "", response.status,
+        ));
       }
       await queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
       toast({ title: "Vidéo de présentation supprimée" });
     } catch (error) {
+      if (isTransportError(error)) {
+        setNotice("La connexion a été interrompue. Vérifiez la vidéo affichée avant de réessayer la suppression.");
+        await refetch();
+      }
       toast({
-        title: "Échec de la suppression",
+        title: isTransportError(error) ? "Suppression non confirmée" : "Échec de la suppression",
         description: error instanceof Error ? error.message : "Réessayez plus tard.",
         variant: "destructive",
       });
@@ -109,7 +123,18 @@ export default function AdminHomeVideoConfig() {
           </p>
         </div>
 
-        {videoUrl ? (
+        {(notice || isError) && (
+          <div role="alert" className="space-y-2 rounded-md border p-3 text-sm">
+            <p>{notice || "Impossible de charger la vidéo actuelle. Vérifiez la connexion avant de la remplacer."}</p>
+            <Button type="button" variant="outline" disabled={isFetching || uploading || deleting}
+              onClick={() => void refetch()}>
+              {isFetching ? "Vérification…" : "Vérifier la vidéo actuelle"}
+            </Button>
+          </div>
+        )}
+        {isLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">Chargement de la vidéo…</p>
+        ) : videoUrl ? (
           <video
             key={videoUrl}
             className="max-h-72 w-full rounded-xl border bg-black object-contain"
@@ -123,12 +148,12 @@ export default function AdminHomeVideoConfig() {
             />
             Votre navigateur ne peut pas lire cette vidéo.
           </video>
-        ) : (
+        ) : !isError ? (
           <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/20 p-5 text-center text-sm text-muted-foreground">
             <Video className="h-6 w-6" aria-hidden="true" />
             Aucune vidéo n’a été téléversée.
           </div>
-        )}
+        ) : null}
 
         <input
           ref={fileInputRef}
@@ -141,7 +166,7 @@ export default function AdminHomeVideoConfig() {
           <Button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploading || deleting}
+            disabled={uploading || deleting || isLoading || isError}
             className="gap-2"
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}

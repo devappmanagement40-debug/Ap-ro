@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
+import { saveAdminSettings } from "@/lib/admin-settings-request";
 import { Loader2, Save, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CONTENT_GROUPS, ALL_CONTENT_FIELDS } from "@shared/content-fields";
@@ -36,12 +37,7 @@ export default function AdminContent() {
 
   const saveMutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
-      const response = await apiRequest("POST", "/api/admin/settings", data);
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.message || t.errorOccurred);
-      }
-      return response.json();
+      await saveAdminSettings(data);
     },
     onSuccess: () => {
       setContentDirty(false);
