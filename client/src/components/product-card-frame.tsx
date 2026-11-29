@@ -36,19 +36,20 @@ export function ProductCardFrame({
   rootTestId,
 }: ProductCardFrameProps) {
   const imageUrl = getProductImageUrl(product.imageUrl);
+  const useCatalogColorTreatment = catalogLayout || compact;
 
   return (
     <article
       className={`diamant-invest-product-card${catalogLayout ? " is-catalog" : ""}${compact ? " is-order-compact" : ""}${onCardClick ? " is-card-clickable" : ""}`}
       data-card-colored={!!product.cardColor}
       style={product.cardColor ? {
-        backgroundColor: catalogLayout
+        backgroundColor: useCatalogColorTreatment
           ? `color-mix(in srgb, ${product.cardColor} 14%, #25283a)`
           : `color-mix(in srgb, ${product.cardColor} 38%, #f5f7ff)`,
-        borderColor: catalogLayout
+        borderColor: useCatalogColorTreatment
           ? `color-mix(in srgb, ${product.cardColor} 58%, #3f5a60)`
           : `color-mix(in srgb, ${product.cardColor} 62%, #7885ac)`,
-        ...(catalogLayout ? {} : {
+        ...(useCatalogColorTreatment ? {} : {
           borderInlineStartWidth: 5,
           borderInlineStartColor: product.cardColor,
         }),
