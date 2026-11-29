@@ -669,7 +669,7 @@ export async function seed() {
         .values({ key: USDT_MINIMUM_LIMITS_MIGRATION_KEY, value: "1" })
         .onConflictDoNothing();
     });
-    console.log("USDT deposit and withdrawal minimums updated to 13 and 0.5");
+    console.log("USDT deposit and withdrawal minimums updated to 10 and 0.5");
   }
 
   // Upgrade only untouched default settings and copy; preserve admin overrides.

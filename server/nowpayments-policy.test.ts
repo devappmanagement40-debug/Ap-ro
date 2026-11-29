@@ -19,7 +19,10 @@ import {
   nextWithdrawalStatusFromPayoutIpn,
   shouldReconcileNowPaymentsPayoutError,
 } from "./nowpayments";
-import { parseXofPerUsdt } from "@shared/financial-settings";
+import {
+  DEFAULT_MIN_DEPOSIT_USDT,
+  parseXofPerUsdt,
+} from "@shared/financial-settings";
 import { INTERNATIONAL_CRYPTO_METHODS } from "@shared/international-crypto";
 import { isSupportedNowPaymentsInternationalCurrency } from "./nowpayments";
 
@@ -87,6 +90,7 @@ test("fixes exact send amounts for stablecoin networks and quotes other assets",
 });
 
 test("sets the request amount to the larger account or provider minimum", () => {
+  assert.equal(DEFAULT_MIN_DEPOSIT_USDT, "10");
   assert.equal(resolveNowPaymentsDepositMinimumUsdt(1, 2.25), 2.25);
   assert.equal(resolveNowPaymentsDepositMinimumUsdt(5, 2.25), 5);
   assert.throws(() => resolveNowPaymentsDepositMinimumUsdt(0, 2.25), RangeError);
@@ -289,6 +293,29 @@ test("credits only a finished NOWPayments deposit with the quoted asset and amou
       payCurrency: "usdtbsc",
     }),
     "credit",
+  );
+});
+
+test("credits a confirmed overpayment using the amount actually received", () => {
+  assert.equal(
+    assessNowPaymentsDeposit({
+      gatewayStatus: "finished",
+      expectedAmount: "10",
+      expectedCurrency: "usdtbsc",
+      actuallyPaid: "25",
+      payCurrency: "usdtbsc",
+      minimumCreditUsdt: "10",
+      creditAmountUsdt: "25.00000000",
+    }),
+    "credit",
+  );
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "usdtbsc",
+      actuallyPaid: "25",
+      actuallyPaidAtFiat: "24.50",
+    }),
+    "25.00000000",
   );
 });
 

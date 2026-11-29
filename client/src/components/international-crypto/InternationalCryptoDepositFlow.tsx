@@ -29,7 +29,6 @@ type InternationalCryptoPayment = {
   depositId: number;
   paymentId: string;
   payAddress: string;
-  payAmount: string;
   payCurrency: string;
   network: string;
   qrCode: string;
@@ -61,8 +60,8 @@ function buildPaymentNotes({
   return [
     `Note — dépôt ${method?.label || token} sur ${network}.`,
     `1. Copiez l’adresse ou scannez le code QR. Envoyez uniquement ${token} sur ${network}.`,
-    `2. Envoyez au moins ${payment.payAmount} ${token}. Vous pouvez envoyer davantage; le montant réellement reçu sera pris en compte.`,
-    `3. Le minimum de crédit est de ${minimumDepositUsdt} USDT. Le montant affiché tient aussi compte du minimum technique de ce réseau.`,
+    `2. Le minimum de dépôt est de ${minimumDepositUsdt} USDT équivalent. Vous pouvez envoyer davantage; le montant réellement reçu sera crédité.`,
+    "3. Certains réseaux peuvent imposer un minimum technique supérieur. Envoyez uniquement l’actif choisi sur le réseau indiqué.",
     "4. N’envoyez pas un autre actif ni depuis un autre réseau. Un réseau incorrect ou un montant différent peut retarder la confirmation et nécessiter une vérification.",
     "5. Après confirmation, le montant effectivement reçu est converti en USDT et crédité sur votre solde de dépôts. Axiom prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.",
     "6. Le délai dépend des confirmations de la blockchain. Ne renvoyez pas le paiement. Revenez vérifier le statut de cette même demande.",
@@ -108,12 +107,15 @@ export default function InternationalCryptoDepositFlow() {
   const [selectedOption, setSelectedOption] = useState<InternationalCryptoOption | null>(null);
   const [payment, setPayment] = useState<InternationalCryptoPayment | null>(null);
   const [providerStatus, setProviderStatus] = useState<ProviderDepositStatus>("pending");
-  const [copied, setCopied] = useState<"address" | "amount" | null>(null);
+  const [copied, setCopied] = useState<"address" | null>(null);
   const configuredMinimumDepositUsdt = Number(settings?.minDepositUsdt);
   const fallbackMinimumDepositUsdt = Number(DEFAULT_MIN_DEPOSIT_USDT);
   const minimumDepositUsdt = Number.isFinite(configuredMinimumDepositUsdt) && configuredMinimumDepositUsdt > 0
     ? configuredMinimumDepositUsdt
     : fallbackMinimumDepositUsdt;
+  const minimumDepositLabel = new Intl.NumberFormat("fr-FR", {
+    maximumFractionDigits: 8,
+  }).format(minimumDepositUsdt);
   const selectedMethod = selectedOption
     ? INTERNATIONAL_CRYPTO_METHODS.find((method) => method.code === selectedOption.id)
     : undefined;
@@ -190,12 +192,12 @@ export default function InternationalCryptoDepositFlow() {
     }),
   });
 
-  const copyValue = async (value: string, field: "address" | "amount") => {
+  const copyAddress = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(field);
+      setCopied("address");
       window.setTimeout(() => setCopied(null), 2200);
-      toast({ title: field === "address" ? "Adresse copiée" : "Montant copié" });
+      toast({ title: "Adresse copiée" });
     } catch {
       toast({
         title: "Copie impossible",
@@ -261,6 +263,14 @@ export default function InternationalCryptoDepositFlow() {
       <div className="icx-flow-content mx-auto w-full max-w-xl flex-1 px-4 pt-4">
         {stage === "methods" && (
           <>
+            <section className="mb-4 rounded-[18px] border border-white/15 bg-white/10 p-4 shadow-[0_8px_24px_rgba(0,0,0,.16)]">
+              <p className="text-sm font-semibold text-white">
+                Minimum de dépôt : {minimumDepositLabel} USDT
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-white/70">
+                Aucun montant à saisir. Envoyez le montant de votre choix, au moins le minimum indiqué; le montant réellement reçu sera crédité.
+              </p>
+            </section>
             <InternationalCryptoCurrencyList
               options={options}
               onSelect={(option) => {
@@ -283,7 +293,7 @@ export default function InternationalCryptoDepositFlow() {
           >
             <Loader2 size={28} className="animate-spin" aria-hidden="true" />
             <p className="font-semibold">Préparation de l’adresse de dépôt…</p>
-            <p className="text-sm text-white/70">La demande est créée au minimum requis pour ce réseau.</p>
+            <p className="text-sm text-white/70">Préparation de l’adresse de dépôt au minimum requis.</p>
           </section>
         )}
 
@@ -293,18 +303,14 @@ export default function InternationalCryptoDepositFlow() {
             network={payment.network}
             iconSrc={selectedMethod ? METHOD_ICONS[selectedMethod.code] : undefined}
             networkIconSrc={selectedMethod ? NETWORK_ICONS[selectedMethod.code] : undefined}
-            minimumPayAmount={payment.payAmount}
-            minimumPayCurrency={selectedMethod?.token || payment.payCurrency.toUpperCase()}
             minimumUsdtAmount={payment.minimumUsdtAmount || String(minimumDepositUsdt)}
             address={payment.payAddress}
             qrDataUrl={payment.qrCode}
             status={paymentStatus(providerStatus)}
             noteText={paymentNotes}
-            onCopyAddress={() => void copyValue(payment.payAddress, "address")}
-            onCopyAmount={() => void copyValue(payment.payAmount, "amount")}
+            onCopyAddress={() => void copyAddress(payment.payAddress)}
             onCheckStatus={() => checkStatus.mutate()}
             addressCopied={copied === "address"}
-            amountCopied={copied === "amount"}
             isCheckingStatus={checkStatus.isPending}
             checkStatusLabel={checkStatus.isPending ? "Vérification…" : "VALIDER LE DÉPÔT"}
           />

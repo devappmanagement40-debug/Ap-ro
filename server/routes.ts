@@ -1648,12 +1648,11 @@ export async function registerRoutes(
         depositId: deposit.id,
         paymentId,
         payAddress,
-        payAmount: String(payment.pay_amount),
         payCurrency,
         payinExtraId: payment.payin_extra_id || undefined,
         network: payment.network || method.network,
         qrCode,
-        minimumUsdtAmount: amountUsdt.toFixed(8),
+        minimumUsdtAmount: minDepositUsdt.toFixed(8),
         methodLabel: method.label,
       });
     } catch (error: any) {

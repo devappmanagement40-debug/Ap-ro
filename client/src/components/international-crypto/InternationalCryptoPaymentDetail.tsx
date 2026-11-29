@@ -13,10 +13,6 @@ export type InternationalCryptoPaymentDetailProps = {
   network: string;
   iconSrc?: string;
   networkIconSrc?: string;
-  /** Minimum amount string from the payment provider; displayed without numeric rounding. */
-  minimumPayAmount: string;
-  /** Currency of the provider's minimum payable amount. */
-  minimumPayCurrency: string;
   /** Minimum USDT-equivalent deposit required for this network. */
   minimumUsdtAmount: string;
   address: string;
@@ -24,10 +20,8 @@ export type InternationalCryptoPaymentDetailProps = {
   status: InternationalCryptoPaymentStatus;
   noteText: string;
   onCopyAddress: () => void;
-  onCopyAmount: () => void;
   onCheckStatus: () => void;
   addressCopied?: boolean;
-  amountCopied?: boolean;
   isCheckingStatus?: boolean;
   checkStatusLabel?: string;
 };
@@ -45,18 +39,14 @@ export function InternationalCryptoPaymentDetail({
   network,
   iconSrc,
   networkIconSrc,
-  minimumPayAmount,
-  minimumPayCurrency,
   minimumUsdtAmount,
   address,
   qrDataUrl,
   status,
   noteText,
   onCopyAddress,
-  onCopyAmount,
   onCheckStatus,
   addressCopied = false,
-  amountCopied = false,
   isCheckingStatus = false,
   checkStatusLabel = "Vérifier le statut",
 }: InternationalCryptoPaymentDetailProps) {
@@ -87,22 +77,6 @@ export function InternationalCryptoPaymentDetail({
             <strong>{tokenLabel} · {networkLabel}</strong>
             <span>Minimum du dépôt : {minimumUsdtAmount} USDT</span>
           </div>
-        </div>
-
-        <div className="icx-detail__amount-band">
-          <div>
-            <span>Minimum à envoyer</span>
-            <strong>{minimumPayAmount} {minimumPayCurrency}</strong>
-          </div>
-          <button
-            type="button"
-            className="icx-copy-amount"
-            onClick={onCopyAmount}
-            aria-label={amountCopied ? "Minimum copié" : "Copier le montant minimum"}
-          >
-            {amountCopied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-            {amountCopied ? "Copié" : "Copier"}
-          </button>
         </div>
 
         <section className="icx-panel icx-address-panel" aria-labelledby="icx-address-heading">
@@ -145,7 +119,7 @@ export function InternationalCryptoPaymentDetail({
         </div>
         <p className="icx-detail__network" style={{ alignItems: "flex-start", marginInline: 2 }}>
           <Info size={16} aria-hidden="true" />
-          <span>Vérifiez le montant et le réseau avant d’envoyer. Une transaction sur un mauvais réseau peut être irréversible.</span>
+          <span>Vérifiez l’actif et le réseau avant d’envoyer. Une transaction sur un mauvais réseau peut être irréversible.</span>
         </p>
       </div>
     </section>

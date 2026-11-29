@@ -3,7 +3,7 @@
 - [Global USDT currency migration](rdc-only-market.md) — one USDT catalog; keep legacy XOF archived but hidden in the site, with manual credits only.
 - [NOWPayments payout integrity](nowpayments-payout-integrity.md) — ambiguous provider responses require reconciliation, never automatic refund; payout states must be monotonic.
 - [DIAMANT withdrawal policy](tgood-withdrawal-policy.md) — withdrawals are manual USDT BEP20 by default; the minimum is 0.50 USDT and the fee is 3%.
-- [Global USDT deposit policy](diamant-usdt-deposit-conversion.md) — credit provider-verified amounts sent; confirm member attribution before switching to open-amount widgets.
+- [Global USDT deposit policy](diamant-usdt-deposit-conversion.md) — members enter no amount in the app; show the 10 USDT minimum and credit the verified receipt.
 - [DIAMANT withdrawal security PIN](diamant-withdrawal-security-pin.md) — use a personal hashed PIN; admins can require a targeted reset but cannot view or set the replacement.
 - [DIAMANT password strength](diamant-password-strength.md) — login passwords and new withdrawal PINs need eight characters; show red, yellow, and green strength levels.
 - [TGOOD admin password seeding](tgood-admin-password-seeding.md) — seed defaults may create the first admin but must never overwrite an existing admin password at startup.
