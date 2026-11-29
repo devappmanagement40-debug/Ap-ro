@@ -372,7 +372,13 @@ export default function ProductsPage() {
               </div>
               <div className="diamant-purchase-dialog__body">
                 <div className="diamant-purchase-dialog__heading">
-                  <div><span>Axiom / {copy.totalAmount}</span><h2>{getDisplayName(confirmProduct)}</h2></div>
+                  <div>
+                    <span className="diamant-purchase-dialog__brand">
+                      <img src={axiomGroupLogo} alt="Axiom Group" />
+                      <span>{copy.totalAmount}</span>
+                    </span>
+                    <h2>{getDisplayName(confirmProduct)}</h2>
+                  </div>
                   <strong data-testid="purchase-total">{formatMoney(totalPurchase)}<small> {accountCurrency}</small></strong>
                 </div>
                 <p className="diamant-purchase-dialog__hint">{copy.purchaseHint}</p>
