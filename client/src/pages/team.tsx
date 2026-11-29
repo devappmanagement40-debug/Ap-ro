@@ -215,14 +215,10 @@ export default function TeamPage() {
   const levelCounts = [
     stats?.level1Count || 0,
     stats?.level2Count || 0,
-    stats?.level3Count || 0,
-    stats?.level4Count || 0,
   ];
   const levelValidCounts = [
     stats?.level1ValidCount || 0,
     stats?.level2ValidCount || 0,
-    stats?.level3ValidCount || 0,
-    stats?.level4ValidCount || 0,
   ];
   const levelCommissions = [
     stats?.level1Commission || 0,
@@ -241,8 +237,6 @@ export default function TeamPage() {
   const totalUsers = [
     allStats?.level1Count ?? stats?.level1Count ?? 0,
     allStats?.level2Count ?? stats?.level2Count ?? 0,
-    allStats?.level3Count ?? stats?.level3Count ?? 0,
-    allStats?.level4Count ?? stats?.level4Count ?? 0,
   ].reduce((total, count) => total + count, 0);
   const newMembers = levelCounts.reduce((total, count) => total + count, 0);
   const rechargedMembers = levelValidCounts.reduce((total, count) => total + count, 0);

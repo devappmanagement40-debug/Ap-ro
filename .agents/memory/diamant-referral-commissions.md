@@ -7,4 +7,4 @@ Referral commissions apply only to levels 1 and 2. Keep their rates editable in 
 
 **Why:** The user changed the program from four bonus levels to two. This does not authorize deleting historical commission entries or balances.
 
-**How to apply:** Only level 1 and 2 rates belong in commission calculations, admin controls, and bonus displays. Ignore legacy level 3/4 settings without deleting stored settings or historical ledger entries. Keep deeper team-member visibility separate from bonus eligibility.
+**How to apply:** Only level 1 and 2 belong in commission calculations, admin rate controls, rules, and member-facing team pages. Ignore legacy level 3/4 settings without deleting stored settings or historical ledger entries. Admin network monitoring may retain deeper team statistics.
