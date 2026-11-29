@@ -13,6 +13,7 @@
 
 import {
   NowPaymentsSDK,
+  normalizeMinimumAmount,
   type Payment as NowPaymentsPayment,
 } from "@nowpaymentsio/nowpayments-sdk-nodejs";
 import { DEFAULT_XOF_PER_USDT, parseXofPerUsdt } from "@shared/financial-settings";
@@ -304,6 +305,7 @@ export function buildNowPaymentsDirectPaymentPayload(
     priceCurrency: string;
     payCurrency: string;
     payAmount?: number;
+    skipPreflight?: boolean;
     orderId: string;
     description: string;
   },
@@ -314,6 +316,7 @@ export function buildNowPaymentsDirectPaymentPayload(
     currency: input.priceCurrency,
     payCurrency: input.payCurrency,
     payAmount: input.payAmount,
+    skipPreflight: input.skipPreflight,
     orderId: input.orderId,
     description: input.description,
     ipnCallbackUrl,
@@ -325,14 +328,15 @@ export function buildNowPaymentsDirectPaymentPayload(
  * Creates a direct payment for the in-app crypto-deposit UI.
  *
  * Direct payments are the SDK flow that returns a payment ID and destination
- * address immediately. The SDK performs its supported-currency, estimate and
- * minimum-amount preflight before creating the payment.
+ * address immediately. Callers may skip the SDK's duplicate preflight only
+ * after performing equivalent provider minimum checks themselves.
  */
 export async function createNowPaymentsDirectPayment(input: {
   amount: number;
   priceCurrency: string;
   payCurrency: string;
   payAmount?: number;
+  skipPreflight?: boolean;
   orderId: string;
   description: string;
 }): Promise<NowPaymentsPayment> {
@@ -352,13 +356,24 @@ export async function getNowPaymentsDepositMinimumUsdt(
   payCurrency: string,
   configuredMinimumUsdt: number,
 ): Promise<number> {
-  const providerMinimum = await getSDK().getMinimumPaymentAmount({
-    fromCurrency: payCurrency,
-    toCurrency: "usd",
-    feePaidByUser: NOWPAYMENTS_DEPOSIT_FEE_PAID_BY_USER,
-  });
-  const minimumUsdt = Number(providerMinimum.fiatEquivalent);
+  const response = await getSDK().raw.getMinimumPaymentAmount(
+    getNowPaymentsDepositMinimumQuery(payCurrency),
+  );
+  const providerMinimum = normalizeMinimumAmount(response as Record<string, unknown>);
+  const minimumUsdt = providerMinimum.fiatEquivalent;
+  if (typeof minimumUsdt !== "number" || !Number.isFinite(minimumUsdt) || minimumUsdt <= 0) {
+    throw new Error("NOWPayments n’a pas fourni l’équivalent USD du minimum demandé.");
+  }
   return resolveNowPaymentsDepositMinimumUsdt(configuredMinimumUsdt, minimumUsdt);
+}
+
+export function getNowPaymentsDepositMinimumQuery(payCurrency: string) {
+  return {
+    currency_from: payCurrency,
+    currency_to: SUPPORTED_NOWPAYMENTS_DEPOSIT_CURRENCY,
+    fiat_equivalent: "usd",
+    is_fee_paid_by_user: NOWPAYMENTS_DEPOSIT_FEE_PAID_BY_USER,
+  };
 }
 
 // ---------------------------------------------------------------------------

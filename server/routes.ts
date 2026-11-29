@@ -1495,10 +1495,13 @@ export async function registerRoutes(
 
   // All countries create deposits through the USDT ledger and crypto networks.
   app.post("/api/crypto-deposits/international", requireAuth, requireSameOrigin, async (req, res) => {
+    let stage = "account_lookup";
+    let payCurrencyForLog = "unknown";
     try {
       const user = await storage.getUser(req.session.userId!);
       if (!user) return res.status(401).json({ message: "Non authentifié" });
 
+      stage = "settings_read";
       const settings = await storage.getSettings();
       const minDepositUsdt = Number(settings.minDepositUsdt ?? DEFAULT_MIN_DEPOSIT_USDT);
       if (
@@ -1514,6 +1517,7 @@ export async function registerRoutes(
       if (!method || !isSupportedNowPaymentsInternationalCurrency(req.body?.payCurrency)) {
         return res.status(400).json({ message: "Cette devise ou ce réseau n’est pas pris en charge." });
       }
+      payCurrencyForLog = method.code;
       if (!process.env.NOWPAYMENTS_API_KEY || !process.env.NOWPAYMENTS_IPN_SECRET) {
         return res.status(503).json({ message: "Le service de paiement crypto n'est pas encore configuré" });
       }
@@ -1523,6 +1527,7 @@ export async function registerRoutes(
         });
       }
 
+      stage = "provider_minimum";
       const amountUsdt = await getNowPaymentsDepositMinimumUsdt(method.code, minDepositUsdt);
       if (!Number.isFinite(amountUsdt) || amountUsdt > 1_000_000) {
         return res.status(503).json({
@@ -1530,6 +1535,7 @@ export async function registerRoutes(
         });
       }
       const exactStablecoinPayAmount = getExactStablecoinPayAmount(method.token, amountUsdt);
+      stage = "payment_creation";
       const payment = await createNowPaymentsDirectPayment({
         amount: amountUsdt,
         // NOWPayments cannot estimate generic USDT into its network-specific
@@ -1538,6 +1544,10 @@ export async function registerRoutes(
         priceCurrency: "usd",
         payCurrency: method.code,
         payAmount: exactStablecoinPayAmount,
+        // The route already checks NOWPayments' minimum for payCurrency -> USD.
+        // The SDK's duplicate preflight omits required currency_to when no
+        // merchant payout currency is supplied, so skip only that duplicate.
+        skipPreflight: true,
         orderId: `diamant-int-${user.id}-${crypto.randomUUID()}`,
         description: `Dépôt en USDT · ${method.label}`,
       });
@@ -1577,6 +1587,7 @@ export async function registerRoutes(
         });
       }
 
+      stage = "deposit_persistence";
       const deposit = await storage.createDeposit({
         userId: user.id,
         amount: 0,
@@ -1606,6 +1617,7 @@ export async function registerRoutes(
         status: deposit.status,
       });
 
+      stage = "qr_generation";
       const qrCode = await QRCode.toDataURL(payAddress, {
         errorCorrectionLevel: "M",
         margin: 2,
@@ -1624,7 +1636,28 @@ export async function registerRoutes(
         methodLabel: method.label,
       });
     } catch (error: any) {
-      console.error("NOWPayments international deposit error:", error);
+      const apiError = error && typeof error === "object" ? error as {
+        code?: unknown;
+        httpStatus?: unknown;
+        requestId?: unknown;
+      } : {};
+      let message = error instanceof Error ? error.message : "Unknown error";
+      for (const secret of [
+        process.env.NOWPAYMENTS_API_KEY,
+        process.env.NOWPAYMENTS_IPN_SECRET,
+        process.env.NOWPAYMENTS_ACCOUNT_PASSWORD,
+      ]) {
+        if (secret) message = message.split(secret).join("[redacted]");
+      }
+      console.error("NOWPayments international deposit error", {
+        stage,
+        payCurrency: payCurrencyForLog,
+        name: error instanceof Error ? error.name : "UnknownError",
+        code: typeof apiError.code === "string" ? apiError.code : undefined,
+        httpStatus: Number.isInteger(apiError.httpStatus) ? apiError.httpStatus : undefined,
+        requestId: typeof apiError.requestId === "string" ? apiError.requestId : undefined,
+        message: message.slice(0, 400),
+      });
       return res.status(502).json({
         message: "Impossible de préparer une adresse pour ce réseau. Réessayez ou choisissez un autre réseau.",
       });

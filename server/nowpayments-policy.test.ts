@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { NowPaymentsSDK } from "@nowpaymentsio/nowpayments-sdk-nodejs";
 import {
   assessNowPaymentsDeposit,
   buildNowPaymentsDirectPaymentPayload,
+  getNowPaymentsDepositMinimumQuery,
   convertXofToUsdt,
   getConfiguredAppUrlInfo,
   getExactStablecoinPayAmount,
@@ -91,6 +93,15 @@ test("sets the request amount to the larger account or provider minimum", () => 
   assert.throws(() => resolveNowPaymentsDepositMinimumUsdt(1, Number.NaN), RangeError);
 });
 
+test("requests the minimum for the USDT settlement pair with an explicit USD equivalent", () => {
+  assert.deepEqual(getNowPaymentsDepositMinimumQuery("eth"), {
+    currency_from: "eth",
+    currency_to: "usdtbsc",
+    fiat_equivalent: "usd",
+    is_fee_paid_by_user: false,
+  });
+});
+
 test("converts actual NOWPayments receipts into the USDT ledger amount", () => {
   assert.equal(
     getNowPaymentsUsdtCreditAmount({
@@ -149,6 +160,53 @@ test("uses USD only as the internal quote and fixes the requested stablecoin sen
   assert.equal(request.payCurrency, "usdtbsc");
   assert.equal(request.payAmount, 300);
   assert.equal(request.feePaidByUser, false);
+});
+
+test("skips only the SDK's duplicate payment preflight when the route already checked the minimum", () => {
+  const request = buildNowPaymentsDirectPaymentPayload({
+    amount: 300,
+    priceCurrency: "usd",
+    payCurrency: "usdtbsc",
+    payAmount: 300,
+    skipPreflight: true,
+    orderId: "deposit-test-preflight",
+    description: "Dépôt DIAMANT en USDT",
+  }, "https://example.com/api/nowpayments/ipn");
+
+  assert.equal(request.skipPreflight, true);
+});
+
+test("SDK skipPreflight sends only the payment request and omits the SDK-only flag", async () => {
+  const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
+  const sdk = new NowPaymentsSDK({
+    apiKey: "test-key",
+    fetch: async (input, init) => {
+      requests.push({
+        url: String(input),
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+      });
+      return new Response(JSON.stringify({
+        payment_id: "test-payment",
+        pay_address: "test-address",
+        pay_amount: 2,
+        pay_currency: "usdtbsc",
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    },
+  });
+
+  await sdk.createDirectPayment({
+    amount: 2,
+    currency: "usd",
+    payCurrency: "usdtbsc",
+    payAmount: 2,
+    skipPreflight: true,
+    ipnCallbackUrl: "https://example.invalid/api/nowpayments/ipn",
+  });
+
+  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[0].url).pathname, "/v1/payment");
+  assert.equal(requests[0].body.pay_currency, "usdtbsc");
+  assert.equal("skipPreflight" in requests[0].body, false);
 });
 
 test("lets NOWPayments quote the selected non-stablecoin amount", () => {
