@@ -100,7 +100,7 @@
 }
 
 .diamant-invest-page .diamant-invest-product-card.is-catalog {
-  padding: 18px 13px 17px;
+  padding: 26px 13px 24px;
   border: 1px solid rgba(168, 207, 63, 0.63);
   border-radius: 16px;
   color: #f3f6f7;
@@ -1146,7 +1146,7 @@
   .diamant-invest-list { padding-inline: 2px; }
 
   .diamant-invest-page .diamant-invest-product-card.is-catalog {
-    padding: 16px 9px 15px;
+    padding: 24px 9px 22px;
     border-radius: 14px;
   }
 
