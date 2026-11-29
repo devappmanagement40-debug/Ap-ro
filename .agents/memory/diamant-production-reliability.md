@@ -9,6 +9,12 @@ Treat DIAMANT features as production-grade work for a large application. Priorit
 
 **How to apply:** Inspect the complete user and data flow for new features, guard failure and concurrency paths, and preserve existing business rules.
 
+For admin mutations, an audit-log failure after the business write has committed must not make the request look failed; report the audit failure in server logs without prompting a duplicate write.
+
+**Why:** Routes record audit entries after committing changes, so propagating an audit-only error can make a successful save appear unsuccessful and lead to duplicate retries.
+
+**How to apply:** Keep business-write failures explicit, but handle post-commit audit logging separately from the success response.
+
 For deposit screens, keep layout positions stable as loading and payment statuses change, and apply the DIAMANT navy, blue, and violet palette consistently.
 
 **Why:** The user asked for polished, stable deposit pages without visual jumping and with consistent colors.

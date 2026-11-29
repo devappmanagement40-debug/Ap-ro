@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { errorMessageFromResponse } from "./queryClient";
+import {
+  apiRequest,
+  errorMessageFromResponse,
+  queryClient,
+  shouldRefreshAdminAfterUncertainWrite,
+} from "./queryClient";
+import { ApiNetworkError } from "./api-network-error";
 
 const htmlError = `<!DOCTYPE html><html lang="en"><head><title>500 Internal Server Error</title></head><body>Internal Server Error</body></html>`;
 
@@ -35,4 +41,33 @@ test("keeps useful JSON API validation messages", () => {
     ),
     "Vous devez atteindre le niveau VIP 2.",
   );
+});
+
+test("refreshes admin state only after an uncertain admin write", () => {
+  const interruptedWrite = new ApiNetworkError(true);
+  assert.equal(shouldRefreshAdminAfterUncertainWrite("/api/admin/settings", "POST", interruptedWrite), true);
+  assert.equal(shouldRefreshAdminAfterUncertainWrite("/api/admin/settings", "GET", interruptedWrite), false);
+  assert.equal(shouldRefreshAdminAfterUncertainWrite("/api/users/me", "POST", interruptedWrite), false);
+  assert.equal(shouldRefreshAdminAfterUncertainWrite("/api/admin/settings", "POST", new Error("validation")), false);
+});
+
+test("an interrupted admin write is not replayed and its cached views are invalidated", async () => {
+  const originalFetch = globalThis.fetch;
+  const queryKey = ["/api/admin/test-recovery"];
+  let requestCount = 0;
+  queryClient.setQueryData(queryKey, { stale: true });
+  globalThis.fetch = async () => {
+    requestCount += 1;
+    throw new TypeError("Failed to fetch");
+  };
+
+  try {
+    await assert.rejects(apiRequest("POST", "/api/admin/test-recovery", { value: 1 }), ApiNetworkError);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(requestCount, 1);
+    assert.equal(queryClient.getQueryState(queryKey)?.isInvalidated, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    queryClient.removeQueries({ queryKey, exact: true });
+  }
 });

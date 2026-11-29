@@ -1,5 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
-import { fetchApi } from "./api-network-error";
+import { fetchApi, isTransportError } from "./api-network-error";
 
 function looksLikeHtmlDocument(value: string): boolean {
   return /<!doctype\s+html\b|<html(?:\s|>)/i.test(value.slice(0, 2048));
@@ -46,6 +46,16 @@ export function errorMessageFromResponse(
   return body || statusText || genericMessage;
 }
 
+export function shouldRefreshAdminAfterUncertainWrite(
+  url: string,
+  method: string,
+  error: unknown,
+): boolean {
+  return url.startsWith("/api/admin/")
+    && !["GET", "HEAD"].includes(method.toUpperCase())
+    && isTransportError(error);
+}
+
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = await res.text();
@@ -64,12 +74,26 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const res = await fetchApi(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
+  let res: Response;
+  try {
+    res = await fetchApi(url, {
+      method,
+      headers: data ? { "Content-Type": "application/json" } : {},
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: "include",
+    });
+  } catch (error) {
+    if (shouldRefreshAdminAfterUncertainWrite(url, method, error)) {
+      // The server may have committed before the connection dropped. Refresh
+      // visible API data so admins can inspect the saved state before retrying.
+      void queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey.some(
+          (part) => typeof part === "string" && part.startsWith("/api/"),
+        ),
+      });
+    }
+    throw error;
+  }
 
   await throwIfResNotOk(res);
   return res;

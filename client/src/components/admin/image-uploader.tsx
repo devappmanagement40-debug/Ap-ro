@@ -7,6 +7,8 @@ import { useRef, useState } from "react";
 import { ImagePlus, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { fetchApi } from "@/lib/api-network-error";
+import { errorMessageFromResponse } from "@/lib/queryClient";
 
 interface ImageUploaderProps {
   value: string;           // URL actuelle de l'image
@@ -44,18 +46,26 @@ export default function ImageUploader({
       const form = new FormData();
       form.append("file", file);
 
-      const res = await fetch("/api/admin/upload", {
+      const res = await fetchApi("/api/admin/upload", {
         method: "POST",
         body: form,
         credentials: "include",
       });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ message: "Erreur upload" }));
-        throw new Error(err.message || "Erreur upload");
+        throw new Error(errorMessageFromResponse(
+          await res.text(),
+          res.headers.get("content-type") || "",
+          res.status,
+          res.statusText,
+        ));
       }
 
-      const { url } = await res.json();
+      const result = await res.json();
+      if (typeof result?.url !== "string" || !result.url.trim()) {
+        throw new Error("Le serveur n’a pas confirmé l’emplacement de l’image.");
+      }
+      const { url } = result;
       onChange(url);
     } catch (err: any) {
       toast({ title: "Erreur", description: err.message, variant: "destructive" });

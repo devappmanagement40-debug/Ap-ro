@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { saveAdminSettings } from "@/lib/admin-settings-request";
 import { Loader2, Save, Trash2, Image as ImageIcon, Star, CheckCircle2, Pencil } from "lucide-react";
 import ImageUploader from "@/components/admin/image-uploader";
 import AdminHomeVideoConfig from "@/components/admin/home-video-config";
@@ -113,10 +114,7 @@ function BannerSlotEditor({
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/admin/settings", {
-        key: settingKey,
-        value: serializeBannerImages(urls),
-      });
+      await saveAdminSettings({ key: settingKey, value: serializeBannerImages(urls) });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
@@ -231,7 +229,7 @@ function SpecialProductsConfig() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/admin/settings", { key: "specialProductIds", value: JSON.stringify(selectedIds) });
+      await saveAdminSettings({ key: "specialProductIds", value: JSON.stringify(selectedIds) });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });

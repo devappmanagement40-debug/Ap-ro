@@ -99,6 +99,7 @@ function ChannelOperators({ channel }: { channel: DepositChannel }) {
       queryClient.invalidateQueries({ queryKey: [`/api/deposit-channels/${channel.id}/operators`] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/payment-numbers"] });
     },
+    onError: (e: Error) => toast({ title: "Erreur", description: e.message, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
@@ -324,6 +325,7 @@ export default function AdminDepositChannels() {
     mutationFn: async (ch: DepositChannel) =>
       apiRequest("PUT", `/api/admin/deposit-channels/${ch.id}`, { isActive: !ch.isActive }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/admin/deposit-channels"] }),
+    onError: (e: Error) => toast({ title: "Erreur", description: e.message, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({

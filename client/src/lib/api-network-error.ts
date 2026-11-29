@@ -1,7 +1,7 @@
 export class ApiNetworkError extends Error {
   constructor(readonly isWrite: boolean) {
     super(isWrite
-      ? "La connexion a été interrompue. L’enregistrement a peut-être abouti : vérifiez les données avant de réessayer."
+      ? "La connexion a été interrompue. L’action a peut-être abouti : vérifiez les données avant de réessayer."
       : "Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.");
     this.name = "ApiNetworkError";
   }

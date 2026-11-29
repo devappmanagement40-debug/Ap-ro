@@ -409,7 +409,8 @@ export interface IStorage {
   getActiveStakingProducts(): Promise<StakingProduct[]>;
   getStakingProduct(id: number): Promise<StakingProduct | undefined>;
   createStakingProduct(data: Partial<StakingProduct>): Promise<StakingProduct>;
-  updateStakingProduct(id: number, data: Partial<StakingProduct>): Promise<StakingProduct>;
+  createStakingProducts(data: Partial<StakingProduct>[]): Promise<StakingProduct[]>;
+  updateStakingProduct(id: number, data: Partial<StakingProduct>): Promise<StakingProduct | undefined>;
   deleteStakingProduct(id: number): Promise<void>;
   purchaseStaking(userId: number, stakingProductId: number): Promise<UserStaking>;
   getUserStakings(userId: number): Promise<(UserStaking & { product: StakingProduct })[]>;
@@ -3606,7 +3607,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async logAdminAction(adminId: number, action: string, targetUserId: number | null, details: string): Promise<void> {
-    await db.insert(adminAuditLog).values({ adminId, action, targetUserId, details });
+    try {
+      await db.insert(adminAuditLog).values({ adminId, action, targetUserId, details });
+    } catch (error) {
+      // The business mutation has already committed by the time routes record
+      // this audit entry. Do not report a saved change as failed and invite a
+      // duplicate retry; keep the audit failure visible in server logs instead.
+      const errorType = error instanceof Error ? error.name : "UnknownError";
+      console.error(`[admin-audit] Could not record completed action "${action}" (${errorType}).`);
+    }
   }
 
   async resetStats(): Promise<void> {
@@ -3853,9 +3862,20 @@ export class DatabaseStorage implements IStorage {
     return sp;
   }
 
-  async updateStakingProduct(id: number, data: Partial<StakingProduct>): Promise<StakingProduct> {
+  async createStakingProducts(data: Partial<StakingProduct>[]): Promise<StakingProduct[]> {
+    return db.transaction(async (tx) => {
+      const created: StakingProduct[] = [];
+      for (const product of data) {
+        const [row] = await tx.insert(stakingProducts).values(product as any).returning();
+        created.push(row);
+      }
+      return created;
+    });
+  }
+
+  async updateStakingProduct(id: number, data: Partial<StakingProduct>): Promise<StakingProduct | undefined> {
     const [sp] = await db.update(stakingProducts).set(data as any).where(eq(stakingProducts.id, id)).returning();
-    return sp;
+    return sp || undefined;
   }
 
   async deleteStakingProduct(id: number): Promise<void> {

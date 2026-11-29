@@ -47,20 +47,18 @@ export default function AdminStaking() {
           ...form, price: parseInt(form.price), returnAmount: parseInt(form.returnAmount), lockDays: parseInt(form.lockDays),
           launchDate: form.launchDate || null,
         });
-        if (!res.ok) { const d = await res.json(); throw new Error(d.message); }
         return res.json();
       } else {
-        const results = [];
-        for (const form of forms) {
-          if (!form.name || !form.price || !form.returnAmount || !form.lockDays) continue;
-          const res = await apiRequest("POST", "/api/admin/staking/products", {
-            ...form, price: parseInt(form.price), returnAmount: parseInt(form.returnAmount), lockDays: parseInt(form.lockDays),
-            launchDate: form.launchDate || null,
-          });
-          if (!res.ok) { const d = await res.json(); throw new Error(d.message); }
-          results.push(await res.json());
-        }
-        return results;
+        const products = forms.map((form) => ({
+          ...form,
+          name: form.name.trim(),
+          price: form.price.trim(),
+          returnAmount: form.returnAmount.trim(),
+          lockDays: form.lockDays.trim(),
+          launchDate: form.launchDate || null,
+        }));
+        const res = await apiRequest("POST", "/api/admin/staking/products/bulk", { products });
+        return res.json();
       }
     },
     onSuccess: () => {

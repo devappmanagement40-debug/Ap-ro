@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { saveAdminSettings } from "@/lib/admin-settings-request";
 import { useI18n } from "@/lib/i18n";
 import { isUsdtRecord } from "@/lib/usdt-records";
 import { Check, X, Search, Loader2, ShieldCheck, HandCoins, Zap } from "lucide-react";
@@ -41,8 +42,7 @@ export default function AdminWithdrawals() {
     const newMode = isManual ? "semi_auto" : "manual";
     setModeToggling(true);
     try {
-      const response = await apiRequest("POST", "/api/admin/settings", { withdrawalMode: newMode });
-      if (!response.ok) throw new Error(t.adminWithdrawalServerError);
+      await saveAdminSettings({ withdrawalMode: newMode });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
       toast({
         title: newMode === "manual" ? t.adminManualModeActivated : t.adminAutoModeActivated,

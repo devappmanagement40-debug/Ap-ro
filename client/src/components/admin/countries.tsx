@@ -107,6 +107,9 @@ export default function AdminCountries() {
       queryClient.invalidateQueries({ queryKey: ["/api/countries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/countries"] });
     },
+    onError: (error: Error) => {
+      toast({ title: error.message || t.errorOccurred, variant: "destructive" });
+    },
   });
 
   const openEdit = (c: Country) => {

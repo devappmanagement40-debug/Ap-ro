@@ -51,6 +51,11 @@ import { getSafeHomeVideoExtension } from "./home-video-validation";
 import { isSecureShareLink } from "./share-report-validation";
 import { hasAdminPanelAccess, hasSupportInboxAccess } from "./authorization";
 import {
+  adminStakingProductBulkSchema,
+  adminStakingProductSchema,
+  adminStakingProductUpdateSchema,
+} from "./staking-validation";
+import {
   toPublicWithdrawalProofFeedItem,
   withdrawalProofReviewSchema,
   withdrawalProofSubmissionSchema,
@@ -1179,15 +1184,17 @@ export async function registerRoutes(
 
   app.post("/api/admin/staking/products", requireAdmin, async (req, res) => {
     try {
-      const { name, description, price, returnAmount, lockDays, launchDate, imageUrl, isActive } = req.body;
-      if (!name || !price || !returnAmount || !lockDays) {
-        return res.status(400).json({ message: "Champs requis : nom, prix, retour, durée" });
+      const parsed = adminStakingProductSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.issues[0]?.message || "Les données du produit sont invalides." });
       }
+      const { name, description, price, returnAmount, lockDays, launchDate, imageUrl, isActive } = parsed.data;
       const sp = await storage.createStakingProduct({
-        name, description: description || null,
-        price: parseInt(price),
-        returnAmount: parseInt(returnAmount),
-        lockDays: parseInt(lockDays),
+        name,
+        description: description || null,
+        price,
+        returnAmount,
+        lockDays,
         launchDate: launchDate ? new Date(launchDate) : null,
         imageUrl: imageUrl || null,
         isActive: isActive !== false,
@@ -1199,18 +1206,41 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/staking/products/bulk", requireAdmin, requireSameOrigin, async (req, res) => {
+    try {
+      const parsed = adminStakingProductBulkSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.issues[0]?.message || "Les produits à ajouter sont invalides." });
+      }
+      const products = await storage.createStakingProducts(parsed.data.products.map((product) => ({
+        ...product,
+        launchDate: product.launchDate ? new Date(product.launchDate) : null,
+        imageUrl: product.imageUrl || null,
+        createdBy: req.session.userId,
+      })));
+      res.status(201).json(products);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.put("/api/admin/staking/products/:id", requireAdmin, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      const { name, description, price, returnAmount, lockDays, launchDate, imageUrl, isActive } = req.body;
-      const sp = await storage.updateStakingProduct(id, {
-        name, description,
-        price: price !== undefined ? parseInt(price) : undefined,
-        returnAmount: returnAmount !== undefined ? parseInt(returnAmount) : undefined,
-        lockDays: lockDays !== undefined ? parseInt(lockDays) : undefined,
-        launchDate: launchDate ? new Date(launchDate) : (launchDate === null ? null : undefined),
-        imageUrl, isActive,
-      });
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({ message: "Identifiant de produit invalide." });
+      }
+      const parsed = adminStakingProductUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.issues[0]?.message || "Les modifications sont invalides." });
+      }
+      const { launchDate, ...updates } = parsed.data;
+      const updateData = {
+        ...updates,
+        ...(launchDate !== undefined ? { launchDate: launchDate ? new Date(launchDate) : null } : {}),
+      };
+      const sp = await storage.updateStakingProduct(id, updateData);
+      if (!sp) return res.status(404).json({ message: "Produit de staking introuvable." });
       res.json(sp);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
