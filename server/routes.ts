@@ -4556,6 +4556,8 @@ export async function registerRoutes(
       const referralCommissionSettingKeys = new Set([
         "level1Commission",
         "level2Commission",
+      ]);
+      const retiredReferralCommissionSettingKeys = new Set([
         "level3Commission",
         "level4Commission",
       ]);
@@ -4568,6 +4570,11 @@ export async function registerRoutes(
       )) {
         return res.status(400).json({
           message: "Les anciens réglages VIP et catégories de produits ont été supprimés.",
+        });
+      }
+      if (entries.some(([key]) => retiredReferralCommissionSettingKeys.has(key))) {
+        return res.status(400).json({
+          message: "Les commissions de parrainage sont limitées aux niveaux 1 et 2.",
         });
       }
       if (entries.some(([key]) => key === "xofPerUsdt")) {

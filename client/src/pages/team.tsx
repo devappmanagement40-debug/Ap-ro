@@ -23,8 +23,6 @@ interface TeamStats {
   totalCommission: number;
   level1Commission: number;
   level2Commission: number;
-  level3Commission: number;
-  level4Commission: number;
   teamTotalDeposits: number;
   teamTotalWithdrawals: number;
 }
@@ -229,20 +227,16 @@ export default function TeamPage() {
   const levelCommissions = [
     stats?.level1Commission || 0,
     stats?.level2Commission || 0,
-    stats?.level3Commission || 0,
-    stats?.level4Commission || 0,
   ];
-  const levelCards = levelCounts.map((count, index) => ({
-    level: index + 1,
-    count,
-    valid: levelValidCounts[index],
-    bonus: levelCommissions[index],
+  const levelCards = [1, 2].map((level) => ({
+    level,
+    count: levelCounts[level - 1],
+    valid: levelValidCounts[level - 1],
+    bonus: levelCommissions[level - 1],
   }));
   const referralRates = [
     { level: 1, value: settings?.level1Commission },
     { level: 2, value: settings?.level2Commission },
-    { level: 3, value: settings?.level3Commission },
-    { level: 4, value: settings?.level4Commission },
   ];
   const totalUsers = [
     allStats?.level1Count ?? stats?.level1Count ?? 0,

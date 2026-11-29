@@ -112,8 +112,6 @@ const settingsSchema = z.object({
   withdrawalEndHour: z.string().min(1, "Heure requise"),
   level1Commission: commissionRateSchema,
   level2Commission: commissionRateSchema,
-  level3Commission: commissionRateSchema,
-  level4Commission: commissionRateSchema,
   // WestPay
   westpayMerchantSlug: z.string().optional(),
   westpayWebhookSecret: z.string().optional(),
@@ -316,8 +314,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       withdrawalEndHour: DEFAULT_WITHDRAWAL_END_HOUR,
       level1Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission,
       level2Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
-      level3Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
-      level4Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission,
       westpayMerchantSlug: "",
       westpayWebhookSecret: "",
       westpayApiKey_CI: "",
@@ -365,8 +361,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       withdrawalEndHour:      settings.withdrawalEndHour      ?? DEFAULT_WITHDRAWAL_END_HOUR,
       level1Commission:       settings.level1Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission,
       level2Commission:       settings.level2Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
-      level3Commission:       settings.level3Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
-      level4Commission:       settings.level4Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission,
       popupTitle: getContent(
         settings,
         "content_home_popupTitle",
@@ -994,8 +988,8 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-xs text-muted-foreground">Ces taux sont crédités sur les achats de produits des filleuls. Vous pouvez modifier chaque niveau ici.</p>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <p className="text-xs text-muted-foreground">Les bonus sont versés uniquement sur les deux premiers niveaux, à chaque achat admissible d’un filleul. Vous pouvez modifier ces deux taux ici.</p>
+            <div className="grid grid-cols-2 gap-4">
               <FormField control={form.control} name="level1Commission" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Niveau 1 (%)</FormLabel>
@@ -1006,20 +1000,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
               <FormField control={form.control} name="level2Commission" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Niveau 2 (%)</FormLabel>
-                  <FormControl><Input {...field} type="number" min="0" max="100" step="0.01" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="level3Commission" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Niveau 3 (%)</FormLabel>
-                  <FormControl><Input {...field} type="number" min="0" max="100" step="0.01" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="level4Commission" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Niveau 4 (%)</FormLabel>
                   <FormControl><Input {...field} type="number" min="0" max="100" step="0.01" /></FormControl>
                   <FormMessage />
                 </FormItem>

@@ -31,7 +31,7 @@
 - [GitHub push policy](github-push-policy.md) — the user makes project pushes; keep verified changes in the workspace unless asked otherwise.
 - [DIAMANT feedback popups](diamant-feedback-popups.md) — use the shared popup style for feedback across all active pages.
 - [DIAMANT home announcement popup](diamant-home-announcement-popup.md) — preserve the illustrated layout, but use Axiom navy/cyan/lime colors and admin-managed copy.
-- [DIAMANT referral commissions](diamant-referral-commissions.md) — admin-editable rates apply on every paid product purchase by a referred user.
+- [DIAMANT referral commissions](diamant-referral-commissions.md) — only levels 1 and 2 earn future commissions; retain editable rates and preserve historical ledger entries.
 - [DIAMANT production reliability](diamant-production-reliability.md) — treat features as part of a large production app; prioritize resilient flows and data integrity.
 - [DIAMANT account application entry](diamant-account-application-entry.md) — replace the duplicate About item with an Application entry for installing the user-facing app.
 - [DIAMANT Telegram support](diamant-telegram-support.md) — use the configured Telegram link, retire in-app chat interfaces, and preserve existing conversations and attachments.

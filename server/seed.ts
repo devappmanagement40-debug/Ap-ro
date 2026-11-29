@@ -33,7 +33,6 @@ import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-poli
 import { LEADER_SALARY_STARTER_TIERS } from "@shared/leader-salary-defaults";
 import { DEFAULT_SUPPORT_TELEGRAM_URL } from "@shared/support-settings";
 
-const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
 const COUNTRY_BOOTSTRAP_MIGRATION_KEY = "__migration_country_bootstrap_v1";
 const COUNTRY_WITHDRAWAL_OPERATOR_POLICY_MIGRATION_KEY = "__migration_country_withdrawal_operator_policy_v1";
@@ -616,8 +615,6 @@ export async function seed() {
     { key: "maxWithdrawalsPerDay", value: DEFAULT_MAX_WITHDRAWALS_PER_DAY },
     { key: "level1Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission },
     { key: "level2Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission },
-    { key: "level3Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission },
-    { key: "level4Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission },
     { key: "soleaspayEnabled", value: "false" },
     { key: "soleaspayCountries", value: "" },
     { key: "soleaspayChannelName", value: "Soleaspay" },
@@ -672,36 +669,6 @@ export async function seed() {
         .onConflictDoNothing();
     });
     console.log("USDT deposit and withdrawal minimums updated to 13 and 0.5");
-  }
-
-  // Upgrade only the untouched legacy defaults once. Preserve any rates that
-  // an administrator has already customized.
-  if (!existingSettings.some(setting => setting.key === REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY)) {
-    const currentRates = Object.fromEntries(
-      ["level1Commission", "level2Commission", "level3Commission"].map(key => [
-        key,
-        existingSettings.find(setting => setting.key === key)?.value,
-      ]),
-    ) as Record<string, string | undefined>;
-    const isLegacyDefaultRates =
-      Number(currentRates.level1Commission) === 10 &&
-      Number(currentRates.level2Commission) === 2 &&
-      Number(currentRates.level3Commission) === 1;
-
-    if (isLegacyDefaultRates) {
-      await db.transaction(async tx => {
-        for (const key of ["level1Commission", "level2Commission", "level3Commission"] as const) {
-          await tx.update(platformSettings)
-            .set({ value: DEFAULT_REFERRAL_COMMISSION_RATES[key] })
-            .where(eq(platformSettings.key, key));
-        }
-      });
-      console.log("Legacy referral commission defaults upgraded to 12/3/2");
-    }
-
-    await db.insert(platformSettings)
-      .values({ key: REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY, value: "1" })
-      .onConflictDoNothing();
   }
 
   // Upgrade only untouched default settings and copy; preserve admin overrides.

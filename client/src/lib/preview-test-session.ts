@@ -95,8 +95,6 @@ const settingsFixture: Record<string, string> = {
   withdrawalEndHour: "17",
   level1Commission: "10",
   level2Commission: "5",
-  level3Commission: "3",
-  level4Commission: "1",
   withdrawalMode: "manual",
   maintenanceMode: "false",
   westpayMerchantSlug: "",

@@ -17,15 +17,21 @@ test("valide un taux de commission admin et refuse les valeurs hors limites", ()
   assert.equal(parseReferralCommissionRate("NaN"), null);
 });
 
-test("utilise les taux par défaut et applique le taux admin du niveau 4", () => {
-  assert.equal(DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission, "2");
-  assert.deepEqual(
-    getReferralCommissionRates({ level4Commission: "1.5" }),
-    [0.12, 0.03, 0.02, 0.015],
-  );
+test("utilise seulement les taux des deux premiers niveaux et ignore les anciens taux", () => {
+  const legacySettings: Record<string, string> = {
+    level1Commission: "12",
+    level2Commission: "3",
+    level3Commission: "99",
+    level4Commission: "99",
+  };
+  assert.deepEqual(Object.keys(DEFAULT_REFERRAL_COMMISSION_RATES), [
+    "level1Commission",
+    "level2Commission",
+  ]);
+  assert.deepEqual(getReferralCommissionRates(legacySettings), [0.12, 0.03]);
   assert.deepEqual(
     getReferralCommissionRates({}),
-    [0.12, 0.03, 0.02, 0.02],
+    [0.12, 0.03],
   );
 });
 
@@ -51,7 +57,8 @@ test("crédite les commissions de parrainage sur chacun des achats payants", asy
   const settings: Record<string, string> = {
     level1Commission: "12",
     level2Commission: "3",
-    level3Commission: "2",
+    level3Commission: "99",
+    level4Commission: "99",
   };
 
   service.getUser = async (id) => accounts.get(id);
@@ -73,27 +80,24 @@ test("crédite les commissions de parrainage sur chacun des achats payants", asy
   };
 
   await service.processReferralCommissions(10, 1_000, 101);
-  settings.level4Commission = "1.5";
+  settings.level1Commission = "10";
+  settings.level2Commission = "2";
   await service.processReferralCommissions(10, 2_000, 102);
 
-  assert.equal(commissions.length, 8);
-  assert.equal(transactions.length, 8);
+  assert.equal(commissions.length, 4);
+  assert.equal(transactions.length, 4);
   assert.deepEqual(
     commissions.map(({ level, amount, productId }) => ({ level, amount, productId })),
     [
       { level: 1, amount: "120.00", productId: 101 },
       { level: 2, amount: "30.00", productId: 101 },
-      { level: 3, amount: "20.00", productId: 101 },
-      { level: 4, amount: "20.00", productId: 101 },
-      { level: 1, amount: "240.00", productId: 102 },
-      { level: 2, amount: "60.00", productId: 102 },
-      { level: 3, amount: "40.00", productId: 102 },
-      { level: 4, amount: "30.00", productId: 102 },
+      { level: 1, amount: "200.00", productId: 102 },
+      { level: 2, amount: "40.00", productId: 102 },
     ],
   );
-  assert.equal(accounts.get(20)?.totalEarnings, "360.00");
-  assert.equal(accounts.get(30)?.totalEarnings, "90.00");
-  assert.equal(accounts.get(40)?.totalEarnings, "60.00");
-  assert.equal(accounts.get(50)?.totalEarnings, "50.00");
+  assert.equal(accounts.get(20)?.totalEarnings, "320.00");
+  assert.equal(accounts.get(30)?.totalEarnings, "70.00");
+  assert.equal(accounts.get(40)?.totalEarnings, "0");
+  assert.equal(accounts.get(50)?.totalEarnings, "0");
   assert.equal(accounts.get(60)?.totalEarnings, "0");
 });

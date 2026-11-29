@@ -3,8 +3,8 @@ name: DIAMANT referral commissions
 description: Required default rates and admin-editable referral commission behavior.
 ---
 
-DIAMANT referral commissions default to 12% for level 1, 3% for level 2, 2% for level 3, and 2% for level 4. The admin panel must remain the source of truth so all four rates can be changed without code edits. Pay commission on every paid product purchase made by a referred user, not only their first.
+Referral commissions apply only to levels 1 and 2. Keep their rates editable in the admin panel and apply them to every eligible paid product purchase by a referred user, not only the first. Never award new level 3+ commissions.
 
-**Why:** The user confirmed a 2% default for level 4 and requires all rates to remain editable in the admin panel. Commissions apply to every paid purchase.
+**Why:** The user changed the program from four bonus levels to two. This does not authorize deleting historical commission entries or balances.
 
-**How to apply:** Read the stored settings for commission calculations and user-facing rate displays. Apply the stored rates on each paid purchase, while excluding free products and admin-assigned products. Add missing defaults without overwriting administrator-customized rates or recalculating historical commissions.
+**How to apply:** Only level 1 and 2 rates belong in commission calculations, admin controls, and bonus displays. Ignore legacy level 3/4 settings without deleting stored settings or historical ledger entries. Keep deeper team-member visibility separate from bonus eligibility.
